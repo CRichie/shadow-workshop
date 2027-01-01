@@ -1,0 +1,57 @@
+name: 验证在线游戏
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-pages.yml']
+
+permissions: {}
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: 安装浏览器测试工具
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: 以访客身份打开游戏并完成第一关
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright-core');
+          const assert = require('node:assert/strict');
+          const url = 'https://crichie.github.io/shadow-workshop/';
+          (async () => {
+            const browser = await chromium.launch({ channel: 'chrome' });
+            try {
+              for (const mobile of [false, true]) {
+                const page = await browser.newPage({
+                  viewport: mobile ? {width: 390, height: 844} : {width: 1366, height: 768},
+                  isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce'
+                });
+                const errors = [];
+                page.on('pageerror', error => errors.push(error.message));
+                page.on('response', res => {
+                  if (['document', 'script', 'stylesheet'].includes(res.request().resourceType())) {
+                    console.log(res.status(), res.url());
+                    if (!res.ok()) errors.push(res.url());
+                  }
+                });
+                page.setDefaultTimeout(15000);
+                const response = await page.goto(url);
+                assert.equal(response.status(), 200);
+                assert.equal(page.url(), url);
+                assert.equal(await page.locator('#levelTitle').innerText(), '小台阶');
+                const press = selector => mobile ? page.tap(selector) : page.click(selector);
+                await press('#topBtn');
+                await press('#board [data-floor][data-x="2"][data-y="1"]');
+                await press('button[data-act="next"]');
+                await page.getByRole('heading', { name: '小桥', exact: true }).waitFor();
+                assert.deepEqual(errors, []);
+                console.log(mobile ? 'Mobile touch passed' : 'Desktop mouse passed');
+                await page.close();
+              }
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
