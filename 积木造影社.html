@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>积木造影社 · 影子拼图</title>
+<style>
+:root{--ink:#203150;--ink-2:#4d6485;--muted:#7d90ad;--line:#e3ecf5;--blue:#3f8ceb;--blue-d:#2468c4;--blue-l:#e6f3ff;--card:#fffdf9;--tray:#fff;--r:24px;--sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--shadow:0 16px 44px rgba(49,84,130,.13),0 2px 6px rgba(49,84,130,.06)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--sans);color:var(--ink);background:#d6ebfb;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #5ea8ff;outline-offset:3px}
+h1,h2,p,figure,ul{margin:0}
+.sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:1400px;margin:0 auto;padding:14px 26px 16px;gap:12px}
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;min-height:56px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
+.brand-logo{width:48px;height:48px;flex:none;filter:drop-shadow(0 4px 5px rgba(46,78,125,.18))}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-text strong{font-size:24px;font-weight:900;letter-spacing:.08em}
+.brand-text small{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.08em}
+.mode-switch{display:inline-flex;padding:5px;gap:4px;border-radius:999px;background:#fff;box-shadow:0 6px 18px rgba(49,84,130,.13)}
+.mode-btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 20px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font-size:15px;font-weight:800;transition:background .18s,color .18s}
+.mode-btn svg{width:17px;height:17px}
+.mode-btn.active{background:linear-gradient(135deg,#4b9af5,#3477dc);color:#fff;box-shadow:0 5px 12px rgba(42,112,214,.32)}
+.mode-btn:not(.active):hover{background:#eef6ff}
+.top-actions{display:flex;justify-content:flex-end;gap:8px}
+.icon-btn,.tool-btn,.cam-btn{display:inline-grid;place-items:center;border:0;background:#fff;color:var(--ink-2);box-shadow:0 5px 14px rgba(49,84,130,.11);transition:transform .15s,background .15s,color .15s}
+.icon-btn{width:44px;height:44px;border-radius:16px}
+.icon-btn svg{width:24px;height:24px}
+.icon-btn:hover,.tool-btn:hover:not(:disabled),.cam-btn:hover{color:var(--blue);background:#f4f9ff}
+.icon-btn[aria-pressed="false"] .sound-on{display:none}
+.icon-btn[aria-pressed="true"] .sound-off{display:none}
+.icon-btn.is-off{color:#95a3b8}
+.layout{flex:1;display:grid;grid-template-columns:minmax(0,1.86fr) minmax(300px,1fr);gap:18px;align-items:stretch;min-height:0}
+.stage{display:flex;flex-direction:column;min-width:0;min-height:0;padding:6px 10px 0 6px}
+.level-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.level-info{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
+.level-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border:0;border-radius:999px;background:rgba(255,255,255,.8);color:var(--blue-d);font-size:14px;font-weight:800;box-shadow:0 3px 10px rgba(49,84,130,.08)}
+.level-btn svg{width:16px;height:16px}
+.level-btn .caret{font-size:12px;opacity:.7}
+.level-btn:hover{background:#fff}
+.level-info h1{font-size:26px;font-weight:900;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint-btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border:0;border-radius:999px;background:#fff5c9;color:#986c13;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(176,131,28,.14);transition:transform .15s,background .15s}
+.hint-btn svg{width:19px;height:19px}
+.hint-btn:hover{background:#ffefad;transform:translateY(-1px)}
+.board-wrap{position:relative;flex:1;min-height:330px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+#board{display:block;width:100%;height:100%;max-height:570px;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:visible}
+.camera-tools{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 5px;border-radius:999px;background:rgba(255,255,255,.78);box-shadow:0 8px 22px rgba(49,84,130,.12);backdrop-filter:blur(8px)}
+.cam-btn{width:40px;height:40px;border-radius:50%}
+.cam-btn svg{width:22px;height:22px}
+.cam-label{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.1em;writing-mode:vertical-rl}
+.stage-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:0}
+.message{display:flex;align-items:center;gap:8px;min-width:0;min-height:42px;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.68);color:var(--ink-2);font-size:13px;line-height:1.45;flex:1;max-width:530px}
+.message svg{width:20px;height:20px;flex:none;color:#e2a232}
+.message-text{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.message.is-good{background:#e3f8ee;color:#186949}
+.message.is-good svg{color:#27a26e}
+.history-tools{display:flex;gap:7px;flex:none}
+.tool-btn{height:40px;min-width:40px;padding:0;border-radius:14px}
+.tool-btn svg{width:21px;height:21px}
+.tool-btn.wide{display:inline-flex;align-items:center;gap:5px;padding:0 12px;font-size:13px;font-weight:800}
+.tool-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.9)}
+.shadow-card{display:flex;flex-direction:column;padding:18px 18px 16px;min-width:0;position:relative;overflow:hidden}
+.shadow-card::before{content:"";position:absolute;right:-46px;top:-52px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffe9b5 0,rgba(255,233,181,0) 70%);pointer-events:none}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.card-head h2{font-size:21px;font-weight:900;letter-spacing:.04em}
+.card-head p{font-size:12px;color:var(--muted);margin-top:3px}
+.match-pill{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#e7f6ef;color:#16845a;font-size:14px;white-space:nowrap}
+.match-pill svg{width:16px;height:16px}
+.match-pill strong{font-weight:900}
+.projection-grid{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;align-content:center}
+.projection{display:flex;flex-direction:column;gap:7px;align-items:center;min-width:0}
+.projection:last-child{grid-column:1/-1}
+.grid-host{width:100%;max-width:128px;aspect-ratio:1;border-radius:14px;background:#f4f8fc;border:1px solid #e2ecf6;padding:8px;display:grid;place-items:center;box-shadow:inset 0 1px 0 #fff}
+.grid-host svg{width:100%;height:100%;display:block;overflow:visible}
+.projection:last-child .grid-host{max-width:118px}
+.projection figcaption{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.dot.front{background:#f59f3a}.dot.right{background:#5b8def}.dot.top{background:#31ad82}
+.proj-status{margin-left:4px;font-style:normal;font-size:11px;font-weight:700;color:var(--muted);padding:2px 7px;border-radius:999px;background:#eef3f8}
+.proj-status.ok{background:#e2f6ec;color:#158155}
+.proj-status.warn{background:#ffe9e6;color:#c65242}
+.legend{list-style:none;padding:10px 6px 0;margin-top:8px;border-top:1px dashed #e3ebf3;display:flex;justify-content:center;gap:12px;font-size:11px;font-weight:700;color:var(--ink-2);flex-wrap:wrap}
+.legend li{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.key{display:inline-block;width:14px;height:14px;border-radius:4px;flex:none}
+.key.blue{background:#66a9f3;box-shadow:inset 0 -2px 0 #3e86d8}
+.key.dash{border:2px dashed #7ea4d4;background:transparent}
+.key.red{background:repeating-linear-gradient(135deg,#ff8f80 0 3px,#ffc5bc 3px 6px)}
+.challenge-btn{margin:10px auto 0;height:38px;padding:0 18px;border:0;border-radius:999px;background:#203150;color:#fff;font-weight:800;font-size:13px}
+.tray{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 14px;border-radius:24px;background:var(--tray);box-shadow:var(--shadow);border:1px solid #fff}
+.tray-pieces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1;max-width:760px}
+.piece{position:relative;display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;justify-items:start;min-height:76px;padding:8px 12px 8px 8px;border:2px solid transparent;border-radius:18px;background:#f6f9fc;text-align:left;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+.piece svg{grid-row:1/3;width:56px;height:56px;filter:drop-shadow(0 5px 4px rgba(35,62,100,.15));transition:transform .2s}
+.piece:hover{transform:translateY(-2px);background:#f1f7fd}
+.piece:hover svg{transform:scale(1.06) rotate(-2deg)}
+.piece.active{border-color:#5aa5f7;background:var(--blue-l);box-shadow:0 6px 14px rgba(61,134,225,.16)}
+.piece.active svg{transform:translateY(-1px)}
+.piece-name{font-size:14px;font-weight:900;white-space:nowrap;color:var(--ink);align-self:end}
+.piece small{font-size:11px;color:var(--muted);align-self:start;white-space:nowrap}
+.piece[aria-disabled="true"]{opacity:.5}
+.piece-tools{display:flex;gap:8px;padding-left:14px;border-left:1px solid var(--line);flex:none}
+.action-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:74px;height:68px;padding:4px 10px;border:0;border-radius:18px;background:#eaf4ff;color:#2569c7;font-size:12px;font-weight:900;transition:transform .15s,background .15s,opacity .15s}
+.action-btn:hover:not(:disabled){background:#dcecff;transform:translateY(-1px)}
+.action-btn:active:not(:disabled),.hint-btn:active,.icon-btn:active,.cam-btn:active,.tool-btn:active:not(:disabled){transform:translateY(1px) scale(.97)}
+.action-btn.danger{background:#fff0ed;color:#c95747}
+.action-btn.danger:hover:not(:disabled){background:#ffe3dd}
+.action-btn:disabled{opacity:.4;cursor:not-allowed}
+.action-icon{display:inline-flex;align-items:center;gap:2px;height:30px}
+.action-icon svg{width:24px;height:24px}
+.action-icon .orientation{width:26px;height:26px;padding:3px;border-radius:8px;background:rgba(255,255,255,.75);filter:none;transition:transform .2s}
+.action-btn:disabled .orientation{display:none}
+button:disabled{cursor:not-allowed}
+@media (max-width:1160px){
+  .app{padding:12px 16px}
+  .brand-text small{display:none}
+  .piece{grid-template-columns:48px 1fr;padding:7px 8px}
+  .piece svg{width:48px;height:48px}
+  .piece small{display:none}
+  .stage-foot{flex-wrap:wrap;justify-content:center}
+  .message{flex-basis:100%;max-width:none;justify-content:center}
+}
+@media (max-width:900px) and (min-width:721px){
+  .layout{grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);gap:12px}
+  .projection-grid{gap:7px}
+  .tray-pieces{gap:6px}
+  .piece{grid-template-columns:44px 1fr}
+  .piece svg{width:44px;height:44px}
+  .action-btn{min-width:62px;padding:4px 7px}
+}
+@media (max-width:720px){
+  .app{padding:10px 10px 12px;gap:9px}
+  .topbar{grid-template-columns:1fr auto;grid-template-areas:"brand actions" "mode mode";gap:8px}
+  .brand{grid-area:brand;gap:7px}
+  .brand-logo{width:40px;height:40px}
+  .brand-text strong{font-size:20px}
+  .top-actions{grid-area:actions}
+  .mode-switch{grid-area:mode;justify-self:center}
+  .mode-btn{height:36px;padding:0 24px}
+  .icon-btn{width:40px;height:40px;border-radius:14px}
+  .layout{display:flex;flex-direction:column;gap:10px}
+  .stage{padding:0}
+  .level-info{gap:8px}
+  .level-btn{height:36px;padding:0 11px;font-size:13px}
+  .level-info h1{font-size:20px}
+  .hint-btn{height:36px;padding:0 13px}
+  .board-wrap{min-height:300px;height:43vh;max-height:390px;flex:none;margin-top:0}
+  #board{max-height:390px}
+  .camera-tools{right:0;padding:5px 4px}
+  .cam-btn{width:36px;height:36px}
+  .cam-label{display:none}
+  .stage-foot{flex-wrap:nowrap;gap:8px}
+  .stage-foot{flex-wrap:wrap}
+  .message{flex:1 1 100%;padding:7px 10px;font-size:12px;min-height:40px;justify-content:flex-start;border-radius:13px}
+  .history-tools{margin-left:auto}
+  .message svg{width:18px;height:18px}
+  .tool-btn{height:38px;min-width:38px;border-radius:12px;background:rgba(255,255,255,.86)}
+  .tool-btn.wide span{display:none}
+  .tool-btn.wide{padding:0;width:38px}
+  .shadow-card{padding:12px}
+  .card-head h2{font-size:18px}
+  .card-head p{display:none}
+  .match-pill{padding:5px 10px;font-size:13px}
+  .projection-grid{display:flex;flex-direction:row;gap:8px;margin-top:10px}
+  .projection{flex:1;gap:5px}
+  .projection:last-child{grid-column:auto}
+  .grid-host,.projection:last-child .grid-host{max-width:104px;width:100%;padding:6px;border-radius:12px}
+  .projection figcaption{font-size:12px;gap:4px;flex-wrap:wrap;justify-content:center;row-gap:2px}
+  .proj-status{font-size:10px;padding:1px 6px;margin-left:0}
+  .legend{gap:8px;font-size:10px;padding-top:8px;margin-top:6px}
+  .tray{flex-wrap:wrap;gap:8px;padding:8px;border-radius:20px;border-radius:22px}
+  .tray-pieces{gap:5px;max-width:none;flex:1 1 100%}
+  .piece{grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center;min-height:86px;padding:5px 2px 6px;gap:1px;border-radius:14px}
+  .piece svg{grid-row:auto;width:52px;height:52px}
+  .piece-name{font-size:11px;align-self:auto;white-space:normal;text-align:center;line-height:1.2}
+  .piece-tools{flex:1 1 100%;border-left:0;border-top:1px solid var(--line);padding:8px 0 0;justify-content:center}
+  .action-btn{flex-direction:row;gap:7px;height:44px;min-width:126px;padding:0 16px;border-radius:14px;font-size:13px}
+  .action-icon{height:28px}
+}
+@media (max-width:380px){
+  .brand-text strong{font-size:18px}
+  .level-info h1{font-size:18px}
+  .message{font-size:11px}
+  .legend{gap:5px;font-size:9.5px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Keep the scene inside its flex track rather than using the SVG intrinsic height. */
+#board{position:absolute;inset:0;max-height:none;touch-action:none}
+.board-wrap{overflow:visible}
+.app{max-width:1250px}
+.tray-pieces{max-width:none}
+.piece{touch-action:none}
+.piece small{display:none}
+.piece-name{align-self:center;grid-row:1/3}
+.action-btn.active{box-shadow:inset 0 0 0 2px currentColor}
+@media(min-width:721px){
+ .app{height:100dvh;min-height:680px}
+ .layout{grid-template-columns:minmax(0,1.78fr) minmax(320px,1fr)}
+ .grid-host,.projection:last-child .grid-host{max-width:clamp(104px,calc(50vh - 239px),166px)}
+ .projection-grid{margin-top:8px}
+ .legend{font-size:13px}
+ .stage-foot{flex-wrap:nowrap}
+ .message{font-size:14px}
+ .piece{grid-template-columns:62px 1fr}
+ .piece-name{font-size:16px}
+ .card-head p,.proj-status{font-size:13px}
+ .shadow-card:has(.challenge-btn:not([hidden])) .grid-host{max-width:clamp(94px,calc(50vh - 255px),140px)}
+}
+@media(min-width:721px) and (max-width:1000px){
+ .piece{display:flex;flex-direction:column;padding:4px;justify-content:center;gap:2px}
+ .piece-name{font-size:13px}
+ .layout{grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr)}
+ .shadow-card{padding:12px}
+ .stage-foot{flex-wrap:wrap}
+ .grid-host,.projection:last-child .grid-host{max-width:115px}
+ .legend{font-size:11px;gap:6px}
+ .level-info h1{font-size:21px}
+ .app{padding-inline:14px}
+ .brand-text strong{font-size:20px}
+ .cam-label{display:none}
+}
+@media(max-width:720px){
+ .app{gap:7px;padding:8px}
+ .layout{gap:7px}
+ .board-wrap{min-height:0;height:min(76vw,35svh);max-height:365px}
+ .stage-foot{flex-wrap:nowrap;gap:4px}
+ .history-tools{gap:4px}
+ .message{font-size:12px;padding:5px 8px;flex:1;line-height:1.4}
+ .message svg,.brand-text small{display:none}
+ .piece{display:flex;flex-direction:column;justify-content:center;min-height:61px;padding:2px}
+ .piece svg{width:39px;height:39px}
+ .piece-name{font-size:11px}
+ .projection-grid{margin-top:5px}
+ .grid-host,.projection:last-child .grid-host{max-width:min(24vw,11svh);padding:2px}
+ .shadow-card{padding:8px 10px}
+ .projection figcaption{font-size:12px;gap:2px}
+ .proj-status{padding:2px 3px}
+ .legend{font-size:11px;padding-top:5px}
+ .tray{padding:6px;gap:5px}
+ .piece-tools{padding:4px 0 0}
+ .action-btn{height:42px;flex:1;min-width:0}
+ .camera-tools{right:-3px;padding:3px}
+ .cam-btn{width:36px;height:40px}
+ .topbar{gap:5px}
+ .mode-switch{padding:3px}
+ .mode-btn{height:35px}
+ .level-info{flex-wrap:nowrap}
+ .level-info h1{font-size:18px}
+}
+.sw-modal{position:fixed;inset:0;z-index:20;background:#18376259;display:grid;place-items:center;backdrop-filter:blur(5px);padding:14px}
+.sw-dialog{background:#fffefa;border:3px solid white;box-shadow:0 20px 60px #10345742;padding:26px;border-radius:28px;text-align:center;width:min(470px,100%);max-height:92dvh;overflow:auto;animation:arrive .23s ease-out}
+.sw-dialog.wide{width:min(720px,100%);text-align:left}
+.sw-head,.sw-actions,.sw-foot{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.sw-head{margin-bottom:8px}
+.sw-dialog h3{font-size:23px;margin:0 0 6px}
+.sw-dialog p,.sw-help{font-size:15px;color:var(--ink-2);line-height:1.65}
+.sw-x,.sw-btn,.sw-lv{border:0;border-radius:14px;min-height:44px;font-weight:700;background:#eaf3ff;color:#1d5ea8}
+.sw-x{width:44px;font-size:23px}
+.sw-actions{justify-content:center;margin-top:22px}
+.sw-btn{padding:0 18px}
+.sw-btn.primary{background:#347fe4;color:white;box-shadow:0 4px 0 #2265bd}
+.sw-medal svg{width:100px}
+.sw-levels{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sw-tier h4,.sw-help h4{margin:18px 0 8px;color:#1d3456}
+.sw-tier small{color:#557297;margin-left:14px;font-weight:500}
+.sw-lv{border:2px solid transparent;padding:7px 1px;position:relative;display:grid;gap:3px}
+.sw-lv b{font-size:13px}
+.sw-lv i{font-style:normal;position:absolute;top:3px;right:6px}
+.sw-lv.done{background:#daF6eb;color:#11684b}
+.sw-lv.cur,.sw-lv:hover{border-color:#569dec}
+.sw-foot{margin-top:18px;font-size:14px}
+.sw-help{text-align:left}
+.sw-help ul{padding-left:21px}
+.sw-help li{margin:6px 0}
+.challenge-btn{flex-shrink:0}
+.challenge-btn:disabled{opacity:.54}
+@keyframes arrive{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@media(max-width:650px){
+ .sw-dialog{padding:16px}
+ .sw-levels{grid-template-columns:repeat(3,1fr)}
+ .sw-btn{padding:0 12px;font-size:14px}
+ .sw-lv{display:flex;align-items:center;justify-content:center;gap:5px}
+ .sw-lv i{top:-5px;right:2px}
+ .sw-dialog p{font-size:14px}
+}
+@media(max-width:720px) and (max-height:790px){
+ .board-wrap{height:32svh}
+ .topbar{gap:2px}
+ .piece-tools{padding:0}
+ .legend{margin-top:2px;padding-top:2px}
+ .app,.layout{gap:4px}
+}
+
+/* Building controls and keyboard guide */
+.view-tools{display:flex;align-items:center;gap:9px}
+#topBtn{background:#fff;color:#24549a;border:0;border-radius:24px;height:38px;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center;padding:0 14px;box-shadow:0 5px 14px #3154821c;white-space:nowrap}
+#topBtn[aria-pressed=true]{background:#266fd1;color:white}
+#topBtn:hover,.cam-btn:hover:not(:disabled){filter:brightness(.97)}
+.camera-tools{border-radius:21px;gap:7px;padding:6px}
+.cam-btn{width:45px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffffffed;border-radius:15px;gap:1px;box-shadow:none}
+.cam-btn svg{stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cam-btn kbd{border:0;background:none;padding:0;font-size:11px;line-height:12px}
+#homeBtn{padding:0;white-space:nowrap;font-size:13px;font-weight:800;height:39px;color:#2564b7;background:#e7f1ff}
+#homeBtn:disabled{cursor:default;color:#8198b1;background:#eef4fa}
+#targetInfo{position:absolute;pointer-events:none;top:9px;left:4px;max-width:42%;padding:7px 11px;background:#f6fbffed;color:#234f89;border-radius:13px;box-shadow:0 3px 14px #2e75ba20;font-size:13px;font-weight:700}
+#targetInfo.danger{background:#fff2ec;color:#b8372c}
+#board [data-x]{cursor:pointer}
+#board.turning{pointer-events:none}
+#board .behind{filter:drop-shadow(0 2px 2px #1d518c44)}
+#board .behind:hover circle:last-of-type{fill:#dbf3ff;stroke:#1368d2}
+#board .remove-target>polygon,#board .remove-target>rect:not(:first-child){fill:#ff7764;stroke:#b92a20;stroke-width:2.2}
+#board.erasing [data-x]{cursor:crosshair}
+#board.erasing .remove-target{cursor:pointer}
+#removeBtn.active{background:#ffe0d7;color:#b72e25}
+kbd{font:600 12px/1.15 system-ui;color:inherit;display:inline-block;background:#eff5fc;border:1px solid #d2e0f0;border-bottom-width:2px;border-radius:5px;padding:2px 5px}
+button kbd{font-size:11px;background:#ffffff9c;border-color:#36568829;color:#527498;padding:1px 4px}
+.piece kbd{position:absolute;right:8px;top:8px;min-width:19px;text-align:center}
+.sw-help dl{display:grid;grid-template-columns:max-content auto;gap:5px 18px;margin:5px 0 0}
+.sw-help dd{margin:0}
+.sw-help dt{text-align:right}
+.sw-help kbd{white-space:nowrap}
+.sw-dialog.wide:has(.sw-help){width:min(590px,100%)}
+.sw-dialog.wide:has(.sw-help) .sw-head{position:sticky;top:-1px;background:#fffefa;z-index:1}
+@media(max-width:1080px),(pointer:coarse){
+ button kbd{display:none}
+ .camera-tools{padding:4px;gap:4px;right:0}
+ .cam-btn{height:40px;width:39px}
+ .view-tools{gap:6px}
+ #topBtn,.hint-btn{padding:0 10px;font-size:13px}
+ .level-head{gap:5px}
+}
+@media(max-width:720px){
+ .board-wrap{margin-right:0}
+ .camera-tools{right:0;top:47%}
+ #board{width:calc(100% - 30px)}
+ .level-info{gap:6px}
+ .level-info h1{font-size:17px}
+ .level-btn{padding:0 8px;font-size:12px;gap:3px;white-space:nowrap}
+ #topBtn,.hint-btn{height:35px;font-size:12px;padding:0 10px;gap:3px}
+ .hint-btn svg,#topBtn svg{width:15px}
+ #targetInfo{top:3px;left:0;padding:4px 7px;font-size:11px}
+ .sw-help dl{font-size:13px;gap:6px 8px}
+ .sw-help kbd{font-size:11px;padding:2px 3px}
+}
+@media(max-width:374px){
+ #topBtn svg,.level-btn svg{display:none}
+ .level-info h1{font-size:15px}
+ .cam-btn{width:34px}
+}
+
+</style>
+</head>
+<body>
+<svg class="sky" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="skyFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7e9fb"/><stop offset=".55" stop-color="#e4f1ff"/><stop offset="1" stop-color="#fff3e6"/></linearGradient>
+    <linearGradient id="haze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#skyFill)"/>
+  <circle cx="1190" cy="170" r="310" fill="url(#haze)"/>
+  <g fill="#fff" opacity=".86">
+    <path d="M90 190c0-26 24-44 52-38 10-30 46-44 74-28 26-22 66-8 68 26 30 0 50 18 48 40H90z"/>
+    <path d="M520 112c4-22 28-34 50-26 14-20 44-24 60-6 26-4 42 12 40 32H520z"/>
+    <path d="M1010 300c6-28 34-42 60-32 18-26 54-24 70-2 32-6 54 10 54 34h-184z"/>
+  </g>
+  <path d="M0 610C170 480 320 530 470 590s280 60 430-10 310-80 540 30v290H0V610z" fill="#bfe3e8"/>
+  <path d="M0 700c200-110 390-70 560-10s330 30 480-40 280-40 400 30v220H0V700z" fill="#a9dccf"/>
+  <path d="M0 790c220-90 420-70 610 0s390 50 540-20 240-30 290 0v130H0V790z" fill="#d9eedf"/>
+  <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7">
+    <path d="M110 350c10-12 24-12 34 0M156 350c10-12 24-12 34 0"/>
+    <path d="M1310 420c8-10 20-10 28 0M1350 420c8-10 20-10 28 0"/>
+  </g>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="积木造影社 首页">
+      <svg class="brand-logo" viewBox="0 0 56 56" aria-hidden="true">
+        <polygon points="28,4 50,16 28,28 6,16" fill="#ffd166"/>
+        <polygon points="6,16 28,28 28,52 6,40" fill="#ff8fab"/>
+        <polygon points="50,16 28,28 28,52 50,40" fill="#6ec6ff"/>
+        <path d="M16 15l10 5v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text"><strong>积木造影社</strong><small>看影子，搭积木</small></span>
+    </a>
+    <nav class="mode-switch" aria-label="游戏模式">
+      <button id="playBtn" class="mode-btn active" type="button" aria-pressed="true">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5l8 5.5-8 5.5z" fill="currentColor"/></svg>闯关
+      </button>
+      <button id="freeBtn" class="mode-btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l1.8 4.4L16 9l-4.2 1.6L10 15l-1.8-4.4L4 9l4.2-1.6z" fill="currentColor"/></svg>自由搭建
+      </button>
+    </nav>
+    <div class="top-actions">
+      <button id="helpBtn" class="icon-btn" type="button" aria-label="玩法帮助" title="玩法与快捷键">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.4 9.3a2.7 2.7 0 115 1.5c-.8.9-2.4 1.2-2.4 2.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>
+      </button>
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="音效开关" aria-pressed="true" title="音效开关">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3L12 5v14l-5-4.5H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="sound-on" d="M15.5 8.8a4.6 4.6 0 010 6.4M18 6.2a8.2 8.2 0 010 11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sound-off" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-label="影子拼图工作台">
+      <div class="level-head">
+        <div class="level-info">
+          <button id="levelBtn" class="level-btn" type="button" aria-label="选择关卡">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.6" fill="currentColor"/><rect x="11" y="3" width="6" height="6" rx="1.6" fill="currentColor" opacity=".65"/><rect x="3" y="11" width="6" height="6" rx="1.6" fill="currentColor" opacity=".65"/><rect x="11" y="11" width="6" height="6" rx="1.6" fill="currentColor" opacity=".4"/></svg>
+            第 <span id="levelNum">1</span> 关 <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <h1 id="levelTitle">小台阶</h1>
+        </div>
+        <div class="view-tools">
+          <button type="button" id="topBtn" title="切换俯视和立体搭建 (F)" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 12h18M12 3v18"/></svg>
+            <span>俯视搭建</span><kbd>F</kbd>
+          </button>
+          <button id="hintBtn" class="hint-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.2 15.2A6 6 0 1115.8 15c-.9.8-1.3 1.5-1.3 2.2h-5c0-.7-.4-1.3-1.3-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          提示<kbd>H</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="board-wrap">
+        <svg id="board" viewBox="0 0 640 520" role="img" aria-label="等距影子拼图棋盘"></svg>
+        <div class="camera-tools" role="group" aria-label="转动整个积木台">
+          <button id="leftBtn" class="cam-btn" type="button" aria-label="向左转动积木台" title="向左转动 (Q)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3 10l5 5M3 10h11a5 5 0 0 1 0 10h-3"/></svg><kbd>Q</kbd>
+          </button>
+          <button id="homeBtn" class="cam-btn" type="button" aria-label="回到初始视角" title="回到初始视角 (0)">回正</button>
+          <button id="rightBtn" class="cam-btn" type="button" aria-label="向右转动积木台" title="向右转动 (E)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3"/></svg><kbd>E</kbd>
+          </button>
+        </div>
+        <div id="targetInfo" hidden></div>
+      </div>
+
+      <div class="stage-foot">
+        <div id="message" class="message" role="status" aria-live="polite">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/></svg>
+          <span class="message-text">把积木摆进工作台，让三面影子都和虚线对上吧。</span>
+        </div>
+        <div class="history-tools" role="group" aria-label="操作历史">
+          <button id="undoBtn" class="tool-btn" type="button" title="撤销 (Z)" aria-label="撤销">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7L4 11l4 4M4.5 11H14a5 5 0 010 10h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="redoBtn" class="tool-btn" type="button" title="重做 (Y)" aria-label="重做">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7l4 4-4 4M19.5 11H10a5 5 0 000 10h2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="resetBtn" class="tool-btn wide" type="button" title="重置本关" aria-label="重置本关">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 102.2-5.3M4.5 5.5v4.2h4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>重置</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card shadow-card" aria-label="对照影子">
+      <div class="card-head">
+        <div>
+          <h2>对照影子</h2>
+          <p>让三面投影都刚刚好</p>
+        </div>
+        <div class="match-pill" aria-live="polite">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong id="matchCount">0 / 3</strong>
+        </div>
+      </div>
+      <div class="projection-grid">
+        <figure class="projection">
+          <div id="frontGrid" class="grid-host" role="img" aria-label="正面投影"></div>
+          <figcaption><span class="dot front"></span><span class="dir-name">正面</span><em id="frontStatus" class="proj-status">进行中</em></figcaption>
+        </figure>
+        <figure class="projection">
+          <div id="rightGrid" class="grid-host" role="img" aria-label="右面投影"></div>
+          <figcaption><span class="dot right"></span><span class="dir-name">右面</span><em id="rightStatus" class="proj-status">进行中</em></figcaption>
+        </figure>
+        <figure class="projection">
+          <div id="topGrid" class="grid-host" role="img" aria-label="上面投影"></div>
+          <figcaption><span class="dot top"></span><span class="dir-name">俯视</span><em id="topStatus" class="proj-status">进行中</em></figcaption>
+        </figure>
+      </div>
+      <ul class="legend" aria-label="影子图例">
+        <li><i class="key blue"></i>蓝色吻合</li>
+        <li><i class="key dash"></i>虚线缺少</li>
+        <li><i class="key red"></i>红纹多余</li>
+      </ul>
+      <button id="challengeBtn" class="challenge-btn" type="button" hidden>回到今天的挑战</button>
+    </aside>
+  </main>
+
+  <footer class="tray" aria-label="积木托盘">
+    <div class="tray-pieces" role="group" aria-label="选择积木">
+      <button class="piece" type="button" data-piece="cube" aria-label="琥珀方块" title="琥珀方块">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="32,8 54,20 32,32 10,20" fill="#ffd166"/>
+          <polygon points="10,20 32,32 32,56 10,44" fill="#f4a938"/>
+          <polygon points="54,20 32,32 32,56 54,44" fill="#e08a1e"/>
+          <path d="M22 17l10 5v10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>
+        </svg>
+        <span class="piece-name">琥珀方块</span>
+        <kbd>1</kbd>
+      </button>
+      <button class="piece" type="button" data-piece="bar" aria-label="蓝色长条" title="蓝色长条">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="16,28 52,10 62,16 26,34" fill="#7cc8ff"/>
+          <polygon points="2,36 20,26 26,48 8,58" fill="#4aa8f0"/>
+          <polygon points="26,34 62,16 62,38 26,56" fill="#2f86d8"/>
+          <path d="M34 31l20-10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>
+        </svg>
+        <span class="piece-name">蓝色长条</span>
+        <kbd>2</kbd>
+      </button>
+      <button class="piece" type="button" data-piece="corner" aria-label="紫色转角" title="紫色转角">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="12,40 22,14 36,8 42,26 34,44" fill="#c3a8ff"/>
+          <polygon points="22,14 36,8 44,12 30,18" fill="#d9c8ff"/>
+          <polygon points="42,26 54,20 58,34 46,52 34,44" fill="#8f6bea"/>
+          <polygon points="30,18 44,12 54,20 42,26" fill="#e4d8ff"/>
+          <path d="M38 31l8-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
+        </svg>
+        <span class="piece-name">紫色转角</span>
+        <kbd>3</kbd>
+      </button>
+      <button class="piece" type="button" data-piece="slope" aria-label="绿色斜坡" title="绿色斜坡">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="10,46 44,12 56,18 22,52" fill="#8fe3b3"/>
+          <polygon points="10,46 22,52 38,60 26,54" fill="#4dc58b"/>
+          <polygon points="22,52 56,18 56,32 38,60" fill="#32a873"/>
+          <path d="M26 40l14-15" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+        </svg>
+        <span class="piece-name">绿色斜坡</span>
+        <kbd>4</kbd>
+      </button>
+    </div>
+    <div class="piece-tools" role="group" aria-label="积木操作">
+      <button id="rotateBtn" class="action-btn" type="button" disabled title="旋转下一块积木 (R)">
+        <span class="action-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9a8 8 0 10.4 5M19 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="orientation" viewBox="0 0 32 32" aria-hidden="true"><polygon points="16,3 28,9.5 16,16 4,9.5" fill="#ffd166"/><polygon points="4,9.5 16,16 16,29 4,22.5" fill="#f4a938"/><polygon points="28,9.5 16,16 16,29 28,22.5" fill="#e08a1e"/></svg>
+        </span>
+        <span>旋转 <kbd>R</kbd></span>
+      </button>
+      <button id="removeBtn" class="action-btn danger" type="button" disabled title="点选移除一块，或按住 D 连续移除">
+        <span class="action-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M10 8V5h4v3M7.5 8l1 11h7l1-11M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>移除 <kbd>D</kbd></span>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* Shadow Workshop pure engine. Classic script: window.ShadowEngine + module.exports. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.ShadowEngine = api;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function () {
+  'use strict';
+
+  var SIZE = 4;
+  var MAX_Z = 3;
+  var VIEWS = ['front', 'right', 'top'];
+  var TYPES = ['cube', 'bar', 'corner', 'slope'];
+  var COLORS = { cube: '#f59a3a', bar: '#2f8fe6', corner: '#9867e8', slope: '#1db8a6' };
+  var BOTTOM = 1, RIGHT = 2, TOP = 4, LEFT = 8, FULL = 15;
+  var BIT = [BOTTOM, RIGHT, TOP, LEFT];
+
+  function mod4(n) { var v = Math.floor(Number(n) || 0); return ((v % 4) + 4) % 4; }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function key(x, y, z) { return x + ',' + y + ',' + z; }
+  function inGrid(x, y, z) {
+    return Math.floor(x) === x && Math.floor(y) === y && Math.floor(z) === z &&
+      x >= 0 && x < SIZE && y >= 0 && y < SIZE && z >= 0 && z <= MAX_Z;
+  }
+
+  /* Rotation turns toward +x, +y, -x, -y in order (a quarter turn counter-clockwise). */
+  function rotatePoint(dx, dy, rot) {
+    var r = mod4(rot), x = dx, y = dy, i, t;
+    for (i = 0; i < r; i++) { t = x; x = -y; y = t; }
+    return [x, y];
+  }
+
+  /* Footprints are normalised so anchor x,y is always their minimum corner. */
+  function shapeCells(type, rot) {
+    var r = mod4(rot), raw, minX = 0, minY = 0, out = [], i, p;
+    if (type === 'cube') raw = [[0, 0]];
+    else if (type === 'bar') raw = [[0, 0], [1, 0]];
+    else if (type === 'corner') raw = [[0, 0], [1, 0], [0, 1]];
+    else if (type === 'slope') raw = [[0, 0]];
+    else return [];
+    for (i = 0; i < raw.length; i++) {
+      p = rotatePoint(raw[i][0], raw[i][1], r);
+      if (p[0] < minX) minX = p[0];
+      if (p[1] < minY) minY = p[1];
+    }
+    for (i = 0; i < raw.length; i++) {
+      p = rotatePoint(raw[i][0], raw[i][1], r);
+      out.push([p[0] - minX, p[1] - minY]);
+    }
+    return out;
+  }
+
+  function normRot(rot) { return mod4(rot); }
+  function validType(type) { return TYPES.indexOf(type) >= 0; }
+
+  function pieceCells(piece) {
+    var out = shapeCells(piece.type, piece.rot || 0), i;
+    for (i = 0; i < out.length; i++) out[i] = [piece.x + out[i][0], piece.y + out[i][1], piece.z];
+    return out;
+  }
+
+  /* Local voxel cells; the z layer is the bottom flat face for every shape. */
+  function localCells(type, rot, z) {
+    var out = shapeCells(type, rot || 0), base = z || 0, i;
+    for (i = 0; i < out.length; i++) out[i] = [out[i][0], out[i][1], base];
+    return out;
+  }
+
+  var api = {
+    SIZE: SIZE, MAX_Z: MAX_Z, VIEWS: VIEWS, TYPES: TYPES, COLORS: COLORS,
+    BOTTOM: BOTTOM, RIGHT: RIGHT, TOP: TOP, LEFT: LEFT, FULL: FULL,
+    mod4: mod4, normRot: normRot, validType: validType, inGrid: inGrid,
+    rotatePoint: rotatePoint, shapeCells: shapeCells, localCells: localCells,
+    pieceCells: pieceCells, clone: clone
+  };
+
+  function defaultColor(type) { return COLORS[type] || '#888888'; }
+
+  function normalizePiece(piece, index) {
+    var p = piece || {};
+    return {
+      id: p.id == null ? 'p' + index : String(p.id),
+      type: p.type,
+      x: Number(p.x) || 0,
+      y: Number(p.y) || 0,
+      z: p.z == null ? 0 : (Number(p.z) || 0),
+      rot: normRot(p.rot || 0),
+      color: p.color || defaultColor(p.type)
+    };
+  }
+
+  function createState(pieces) {
+    return { pieces: (pieces || []).map(normalizePiece) };
+  }
+
+  function cloneState(state) {
+    return { pieces: ((state && state.pieces) || []).map(function (p) {
+      return { id: p.id, type: p.type, x: p.x, y: p.y, z: p.z, rot: p.rot, color: p.color };
+    }) };
+  }
+
+  /* Flat occupancy map: "x,y,z" -> piece. Later entries win on overlap so callers can validate. */
+  function occupancy(state) {
+    var occ = {}, ps = (state && state.pieces) || [], i, j, cells;
+    for (i = 0; i < ps.length; i++) {
+      cells = pieceCells(ps[i]);
+      for (j = 0; j < cells.length; j++) occ[key(cells[j][0], cells[j][1], cells[j][2])] = ps[i];
+    }
+    return occ;
+  }
+
+  /* Height at which the next flat face could rest above column (x,y). null means blocked by a slope. */
+  function columnTop(state, x, y, occ) {
+    var map = occ || occupancy(state), top = -1, z, p;
+    for (z = 0; z <= MAX_Z; z++) if (map[key(x, y, z)]) top = z;
+    if (top < 0) return 0;
+    p = map[key(x, y, top)];
+    return p.type === 'slope' ? null : top + 1;
+  }
+
+  function validateState(state) {
+    var errors = [], ps = (state && state.pieces) || [], occ = {}, ids = {}, i, j, p, cells, k, below;
+    for (i = 0; i < ps.length; i++) {
+      p = ps[i];
+      if (!p || !validType(p.type)) { errors.push({ code: 'type', pieceId: p && p.id }); continue; }
+      if (ids[p.id]) errors.push({ code: 'duplicate-id', pieceId: p.id });
+      ids[p.id] = true;
+      cells = pieceCells(p);
+      for (j = 0; j < cells.length; j++) {
+        k = key(cells[j][0], cells[j][1], cells[j][2]);
+        if (!inGrid(cells[j][0], cells[j][1], cells[j][2])) errors.push({ code: 'bounds', pieceId: p.id, cell: cells[j] });
+        else if (occ[k]) errors.push({ code: 'overlap', pieceId: p.id, otherId: occ[k].id, cell: cells[j] });
+        else occ[k] = p;
+      }
+    }
+    for (i = 0; i < ps.length; i++) {
+      p = ps[i];
+      if (!p || !validType(p.type)) continue;
+      cells = pieceCells(p);
+      for (j = 0; j < cells.length; j++) {
+        if (cells[j][2] <= 0 || !inGrid(cells[j][0], cells[j][1], cells[j][2])) continue;
+        below = occ[key(cells[j][0], cells[j][1], cells[j][2] - 1)];
+        if (!below || below.type === 'slope') errors.push({ code: 'support', pieceId: p.id, cell: cells[j] });
+      }
+    }
+    return { ok: errors.length === 0, errors: errors };
+  }
+
+  function withoutPiece(state, id) {
+    return { pieces: ((state && state.pieces) || []).filter(function (p) { return p.id !== id; }) };
+  }
+
+  function uniqueId(state, type, wanted) {
+    if (wanted != null) return String(wanted);
+    var used = {}, ps = (state && state.pieces) || [], i, base = type + '-', n = 1;
+    for (i = 0; i < ps.length; i++) used[ps[i].id] = true;
+    while (used[base + n]) n++;
+    return base + n;
+  }
+
+  /* Flat landing: all footprint columns must offer the same flat support height. */
+  function flatLanding(state, piece) {
+    var p = piece || {}, cells = shapeCells(p.type, p.rot || 0), base = withoutPiece(state, p.id);
+    var x = Number(p.x) || 0, y = Number(p.y) || 0, supports = [], i, cx, cy, t, hi = 0;
+    if (!validType(p.type) || !cells.length) return { ok: false, reason: 'type' };
+    if (Math.floor(x) !== x || Math.floor(y) !== y) return { ok: false, reason: 'bounds' };
+    for (i = 0; i < cells.length; i++) {
+      cx = x + cells[i][0]; cy = y + cells[i][1];
+      if (cx < 0 || cx >= SIZE || cy < 0 || cy >= SIZE) return { ok: false, reason: 'bounds' };
+      t = columnTop(base, cx, cy);
+      if (t === null) return { ok: false, reason: 'slope-top' };
+      supports.push(t);
+      if (t > hi) hi = t;
+    }
+    for (i = 0; i < supports.length; i++) {
+      if (supports[i] !== hi) return { ok: false, reason: 'uneven-support', z: hi, supports: supports };
+    }
+    if (hi > MAX_Z) return { ok: false, reason: 'bounds', z: hi, supports: supports };
+    return { ok: true, z: hi, supports: supports };
+  }
+
+  /* Checks support, bounds, overlap and duplicate ids against the state after this placement. */
+  function canPlace(state, piece, options) {
+    var opts = options || {}, raw = piece || {};
+    var target = {
+      id: raw.id == null ? null : String(raw.id), type: raw.type,
+      x: Number(raw.x) || 0, y: Number(raw.y) || 0,
+      z: raw.z == null ? 0 : (Number(raw.z) || 0), rot: normRot(raw.rot || 0),
+      color: raw.color || defaultColor(raw.type)
+    };
+    var base = withoutPiece(state, target.id), landed, candidate, state2, report, i, first;
+    if (opts.drop !== false) {
+      landed = flatLanding(state, target);
+      if (!landed.ok) return { ok: false, reason: landed.reason, z: landed.z, supports: landed.supports, piece: target };
+      target.z = landed.z;
+    }
+    if (target.id != null) {
+      for (i = 0; i < ((state && state.pieces) || []).length; i++) {
+        if (state.pieces[i].id === target.id) return { ok: false, reason: 'duplicate-id', piece: target };
+      }
+    }
+    candidate = target;
+    state2 = { pieces: base.pieces.concat([candidate]) };
+    report = validateState(state2);
+    if (!report.ok) {
+      first = report.errors[0];
+      return { ok: false, reason: first.code, errors: report.errors, piece: candidate, z: candidate.z };
+    }
+    return { ok: true, z: candidate.z, piece: candidate, state: state2 };
+  }
+
+  function addPiece(state, piece, options) {
+    var raw = piece || {}, p = {
+      id: uniqueId(state, raw.type, raw.id), type: raw.type,
+      x: Number(raw.x) || 0, y: Number(raw.y) || 0,
+      z: raw.z == null ? 0 : (Number(raw.z) || 0), rot: normRot(raw.rot || 0),
+      color: raw.color || defaultColor(raw.type)
+    };
+    var result = canPlace(state, p, options);
+    if (!result.ok) return result;
+    return { ok: true, z: result.z, piece: result.state.pieces[result.state.pieces.length - 1], state: result.state };
+  }
+
+  function canRemove(state, id) {
+    var ps = (state && state.pieces) || [], piece = null, i, remaining, report, blocked = [];
+    for (i = 0; i < ps.length; i++) if (ps[i].id === id) { piece = ps[i]; break; }
+    if (!piece) return { ok: false, reason: 'not-found' };
+    remaining = withoutPiece(state, id);
+    report = validateState(remaining);
+    if (!report.ok) {
+      for (i = 0; i < report.errors.length; i++) {
+        if (report.errors[i].pieceId && blocked.indexOf(report.errors[i].pieceId) < 0) blocked.push(report.errors[i].pieceId);
+      }
+      return { ok: false, reason: report.errors[0].code, blockedBy: blocked, errors: report.errors, piece: piece };
+    }
+    return { ok: true, piece: piece, state: remaining };
+  }
+
+  function removePiece(state, id) {
+    return canRemove(state, id);
+  }
+
+  /* Pure orientation change; anchor stays the footprint's minimum corner. */
+  function rotatePiece(piece, dir) {
+    var out = {}, k;
+    for (k in (piece || {})) if (Object.prototype.hasOwnProperty.call(piece, k)) out[k] = piece[k];
+    out.id = piece && piece.id != null ? String(piece.id) : out.id;
+    out.rot = normRot((piece && piece.rot || 0) + (dir == null ? 1 : dir));
+    return out;
+  }
+
+  function rotateInPlace(state, id, dir) {
+    var ps = (state && state.pieces) || [], old = null, i, base, candidate, result;
+    for (i = 0; i < ps.length; i++) if (ps[i].id === id) { old = ps[i]; break; }
+    if (!old) return { ok: false, reason: 'not-found' };
+    base = withoutPiece(state, id);
+    candidate = rotatePiece(old, dir);
+    result = canPlace(base, candidate, { drop: true });
+    if (!result.ok) return result;
+    return { ok: true, z: result.z, piece: result.piece, state: result.state };
+  }
+
+  function applyStep(state, step) {
+    var s = step || {}, r;
+    if (s.op === 'add') {
+      r = addPiece(state, { id: s.id, type: s.type, x: s.x, y: s.y, z: s.z, rot: s.rot, color: s.color }, { drop: s.drop !== false });
+      return r;
+    }
+    if (s.op === 'remove') return removePiece(state, s.id);
+    if (s.op === 'rotate') return rotateInPlace(state, s.id, s.dir == null ? 1 : s.dir);
+    return { ok: false, reason: 'bad-op' };
+  }
+
+  function replay(initial, steps) {
+    var state = initial && initial.pieces ? cloneState(initial) : createState(initial || []);
+    var list = steps || [], i, result;
+    for (i = 0; i < list.length; i++) {
+      result = applyStep(state, list[i]);
+      if (!result.ok) return { ok: false, error: result, index: i, state: state };
+      state = result.state;
+    }
+    return { ok: true, state: state, index: list.length };
+  }
+
+  /*
+   * Views: front columns are x; right columns are y; both rows put z=3 at the top.
+   * Top columns are x and rows put y=3 (back) at the top. Each cell stores a
+   * 4-triangle mask: 1 bottom, 2 right, 4 top, 8 left. A ramp facing a view's
+   * horizontal axis shows a half-cell triangle; facing along the view axis it
+   * fills the cell.
+   */
+  function rampMask(type, rot, view) {
+    var r = mod4(rot);
+    if (type !== 'slope') return FULL;
+    if (view === 'top') return FULL;
+    if (view === 'front') {
+      if (r === 0) return BOTTOM | RIGHT;
+      if (r === 2) return BOTTOM | LEFT;
+      return FULL;
+    }
+    if (r === 1) return BOTTOM | RIGHT;
+    if (r === 3) return BOTTOM | LEFT;
+    return FULL;
+  }
+
+  function project(state, view) {
+    var v = view || 'front', masks = [], i, ps = (state && state.pieces) || [], p, cells, j, c, r, m;
+    for (i = 0; i < 16; i++) masks.push(0);
+    for (i = 0; i < ps.length; i++) {
+      p = ps[i];
+      if (!p || !validType(p.type)) continue;
+      cells = pieceCells(p);
+      for (j = 0; j < cells.length; j++) {
+        c = v === 'right' ? cells[j][1] : cells[j][0]; r = cells[j][1];
+        if (v === 'top') { r = SIZE - 1 - r; }
+        else { r = MAX_Z - cells[j][2]; }
+        if (!(r >= 0 && r < SIZE && c >= 0 && c < SIZE)) continue;
+        m = rampMask(p.type, p.rot || 0, v);
+        masks[r * SIZE + c] |= m;
+      }
+    }
+    return { view: v, cols: SIZE, rows: SIZE, masks: masks };
+  }
+
+  function projections(state) {
+    return { front: project(state, 'front'), right: project(state, 'right'), top: project(state, 'top') };
+  }
+
+  // Rotate both the task and the answer for display only. A back view
+  // reflects the columns as well as the left/right triangle bits.
+  function orient(proj, turns) {
+    const v=mod4(turns);
+    if(!v)return proj;
+    function side(n,view) {
+      const src=(n%2?proj.right:proj.front).masks;
+      if(n%4<2)return {view,rows:SIZE,cols:SIZE,masks:src.slice()};
+      const masks=src.map((_,i)=>{
+        const m=src[i+SIZE-1-2*(i%SIZE)];
+        return (m&5)|((m&2)<<2)|((m&8)>>2);
+      });
+      return {view,rows:SIZE,cols:SIZE,masks};
+    }
+    const masks=[];
+    proj.top.masks.forEach((m,i)=>{
+      let x=i%SIZE,y=Math.floor(i/SIZE);
+      for(let k=0;k<v;k++) [x,y]=[SIZE-1-y,x];
+      masks[y*SIZE+x]=m;
+    });
+    return {front:side(v,'front'),right:side(v+1,'right'),top:{view:'top',rows:SIZE,cols:SIZE,masks}};
+  }
+  api.orient=orient;
+
+  // A multi-cell piece can be picked up by any of its occupied cells.
+  // Keep the usual anchor first, then try the nearest legal footprint.
+  function dropAt(state,type,rot,x,y,preferred) {
+    const cells=shapeCells(type,rot).sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
+    const candidates=cells.map(([u,v])=>({type,rot,x:x-u,y:y-v}));
+    if(preferred && type===preferred.type && rot===preferred.rot &&
+       (preferred.x===x&&preferred.y===y || pieceCells(preferred).some(([px,py])=>px===x&&py===y))) {
+      candidates.unshift({type,rot,x:preferred.x,y:preferred.y});
+    }
+    let failure;
+    for(const p of candidates) {
+      const r=addPiece(state,p);
+      if(r.ok)return r;
+      if(!failure || failure.reason==='bounds') failure={...r,preview:p};
+    }
+    return failure||{ok:false,reason:'type'};
+  }
+  api.dropAt=dropAt;
+
+  function equalProjection(a, b) {
+    if (!a || !b || !a.masks || !b.masks || a.masks.length !== 16 || b.masks.length !== 16) return false;
+    if (a.view && b.view && a.view !== b.view) return false;
+    for (var i = 0; i < a.masks.length; i++) if (a.masks[i] !== b.masks[i]) return false;
+    return true;
+  }
+
+  function projectionsEqual(a, b) {
+    if (!a || !b) return false;
+    if (a.masks && b.masks) return equalProjection(a, b);
+    for (var i = 0; i < VIEWS.length; i++) {
+      if (!equalProjection(a[VIEWS[i]], b[VIEWS[i]])) return false;
+    }
+    return true;
+  }
+
+  function compareProjections(actual, target) {
+    var valid = !!(actual && actual.masks && target && target.masks &&
+      actual.masks.length === 16 && target.masks.length === 16);
+    var out = { equal: valid, missing: [], matched: [], extra: [], missingMask: [], matchedMask: [], extraMask: [] };
+    var i, b, k, bit, aMask, tMask, same, miss, ext, bitLabel;
+    for (i = 0; i < 16; i++) {
+      aMask = (actual && actual.masks && actual.masks[i]) || 0;
+      tMask = (target && target.masks && target.masks[i]) || 0;
+      same = aMask & tMask; miss = tMask & ~aMask; ext = aMask & ~tMask;
+      out.matchedMask.push(same); out.missingMask.push(miss); out.extraMask.push(ext);
+      if (miss || ext) out.equal = false;
+      for (k = 0; k < BIT.length; k++) {
+        bit = BIT[k]; bitLabel = bit === BOTTOM ? 'bottom' : bit === RIGHT ? 'right' : bit === TOP ? 'top' : 'left';
+        b = { r: Math.floor(i / SIZE), c: i % SIZE, bit: bit, side: bitLabel };
+        if (same & bit) out.matched.push(b);
+        if (miss & bit) out.missing.push(b);
+        if (ext & bit) out.extra.push(b);
+      }
+    }
+    return out;
+  }
+
+  function compareTargets(actual, targets) {
+    var t = targets && targets.target ? targets.target : targets;
+    var out = { equal: true, views: {} };
+    for (var i = 0; i < VIEWS.length; i++) {
+      var view = VIEWS[i];
+      var a = actual && actual.masks ? actual : actual && actual[view];
+      var b = t && t[view];
+      var diff = compareProjections(a, b);
+      out.views[view] = diff;
+      if (!diff.equal) out.equal = false;
+    }
+    return out;
+  }
+
+  function isSolved(state, targets) {
+    return compareTargets(projections(state), targets).equal;
+  }
+
+  function targetsOf(state) { return projections(state); }
+
+  var CHAPTERS = [
+    { id: 1, tier: 1, name: '初识影子', subtitle: '看清一个方向', levelIds: ['little-steps', 'bridge', 'corner-post', 'quiet-ramp', 'window-seat', 'stack-two'] },
+    { id: 2, tier: 2, name: '搭高望远', subtitle: '叠高与遮挡', levelIds: ['watchtower', 'flying-eave', 'three-steps', 'twin-peaks', 'hidden-gap', 'crossroad'] },
+    { id: 3, tier: 3, name: '巧手造影', subtitle: '斜坡与多解', levelIds: ['ramp-pair', 'stepped-gable', 'overhang', 'hill-and-valley', 'puzzle-box', 'master-builders'] }
+  ];
+
+  api.CHAPTERS = CHAPTERS;
+  api.rampMask = rampMask;
+  api.project = project;
+  api.getProjection = project;
+  api.projections = projections;
+  api.targetsOf = targetsOf;
+  api.equalProjection = equalProjection;
+  api.projectionsEqual = projectionsEqual;
+  api.compareProjections = compareProjections;
+  api.compareTargets = compareTargets;
+  api.isSolved = isSolved;
+  api.matchesTargets = isSolved;
+  api.withoutPiece = withoutPiece;
+  api.uniqueId = uniqueId;
+  api.flatLanding = flatLanding;
+  api.landing = flatLanding;
+  api.canPlace = canPlace;
+  api.addPiece = addPiece;
+  api.canRemove = canRemove;
+  api.removePiece = removePiece;
+  api.rotatePiece = rotatePiece;
+  api.rotateInPlace = rotateInPlace;
+  api.applyStep = applyStep;
+  api.replay = replay;
+  api.replaySolution = replay;
+  api.defaultColor = defaultColor;
+  api.normalizePiece = normalizePiece;
+  api.createState = createState;
+  api.cloneState = cloneState;
+  api.occupancy = occupancy;
+  api.occupancyMap = occupancy;
+  api.columnTop = columnTop;
+  api.validateState = validateState;
+  api.key = key;
+  return api;
+});
+
+</script>
+<script>
+/* Shadow Workshop level data. Built from engine replay; no DOM or build step. */
+(function (root, factory) {
+  var engine = (typeof module === 'object' && module.exports) ? require('./engine.js') : root.ShadowEngine;
+  var api = factory(engine);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.ShadowLevels = api;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function (E) {
+  'use strict';
+  var C = {
+    orange: '#f59a3a', blue: '#2f8fe6', purple: '#9867e8', teal: '#1db8a6',
+    yellow: '#f2c14e', coral: '#f0746a'
+  };
+
+  function define(def) {
+    var initial = E.createState(def.initial || []);
+    var initCheck = E.validateState(initial);
+    if (!initCheck.ok) {
+      throw new Error('Invalid initial state in level ' + def.id + ': ' + initCheck.errors[0].code);
+    }
+    var run = E.replay(initial, def.steps || []);
+    if (!run.ok) {
+      throw new Error('Reference solution fails in level ' + def.id + ' at step ' + run.index +
+        ': ' + (run.error && run.error.reason));
+    }
+    return {
+      id: def.id, name: def.name, tier: def.tier, chapter: def.tier,
+      hint: def.hint || '', initial: def.initial || [], steps: def.steps || [],
+      initialState: initial, target: E.projections(run.state), solutionState: run.state
+    };
+  }
+
+  var defs = [
+    {
+      id: 'little-steps', name: '小台阶', tier: 1,
+      hint: '桌上缺了一格，补上一块方块。',
+      initial: [
+        { id: 'l1-ramp', type: 'slope', x: 1, y: 1, z: 0, rot: 1, color: C.teal },
+        { id: 'l1-arm', type: 'bar', x: 1, y: 2, z: 0, rot: 0, color: C.purple }
+      ],
+      steps: [{ op: 'add', type: 'cube', x: 2, y: 1, rot: 0, color: C.orange }]
+    },
+    {
+      id: 'bridge', name: '小桥', tier: 1,
+      hint: '两根桥墩之间还能放下一根长条。',
+      initial: [
+        { id: 'l2-a', type: 'cube', x: 0, y: 1, z: 0, rot: 0, color: C.blue },
+        { id: 'l2-b', type: 'cube', x: 2, y: 3, z: 0, rot: 0, color: C.purple }
+      ],
+      steps: [{ op: 'add', type: 'bar', x: 1, y: 2, rot: 1, color: C.orange }]
+    },
+    {
+      id: 'corner-post', name: '拐角小桌', tier: 1,
+      hint: '拐角要同时照顾横向和纵向的影子。',
+      initial: [
+        { id: 'l3-a', type: 'bar', x: 0, y: 2, z: 0, rot: 0, color: C.blue },
+        { id: 'l3-b', type: 'cube', x: 3, y: 1, z: 0, rot: 0, color: C.purple }
+      ],
+      steps: [{ op: 'add', type: 'corner', x: 1, y: 0, rot: 0, color: C.orange }]
+    },
+    {
+      id: 'quiet-ramp', name: '安静的小坡', tier: 1,
+      hint: '斜坡的尖角会改变侧面影子的形状。',
+      initial: [
+        { id: 'l4-a', type: 'cube', x: 1, y: 1, z: 0, rot: 0, color: C.blue },
+        { id: 'l4-b', type: 'cube', x: 3, y: 2, z: 0, rot: 0, color: C.purple }
+      ],
+      steps: [{ op: 'add', type: 'slope', x: 2, y: 1, rot: 0, color: C.teal }]
+    },
+    {
+      id: 'window-seat', name: '窗边座位', tier: 1,
+      hint: '长条立着放不下，就让它横过来。',
+      initial: [
+        { id: 'l5-a', type: 'corner', x: 0, y: 2, z: 0, rot: 0, color: C.blue },
+        { id: 'l5-b', type: 'cube', x: 3, y: 0, z: 0, rot: 0, color: C.purple }
+      ],
+      steps: [{ op: 'add', type: 'bar', x: 2, y: 1, rot: 0, color: C.orange }]
+    },
+    {
+      id: 'stack-two', name: '两块高', tier: 1,
+      hint: '长条上面还能并排叠两块方块。',
+      initial: [
+        { id: 'l6-base', type: 'bar', x: 1, y: 1, z: 0, rot: 0, color: C.blue },
+        { id: 'l6-far', type: 'cube', x: 3, y: 3, z: 0, rot: 0, color: C.purple }
+      ],
+      steps: [
+        { op: 'add', type: 'cube', x: 1, y: 1, rot: 0, color: C.orange },
+        { op: 'add', type: 'cube', x: 2, y: 1, rot: 0, color: C.teal }
+      ]
+    },
+    {
+      id: 'watchtower', name: '瞭望塔', tier: 2,
+      hint: '两根柱子一样高时，长条才能稳稳架上去。',
+      initial: [
+        { id: 'l7-a', type: 'cube', x: 1, y: 1, z: 0, rot: 0, color: C.blue },
+        { id: 'l7-b', type: 'cube', x: 1, y: 2, z: 0, rot: 0, color: C.purple },
+        { id: 'l7-c', type: 'corner', x: 2, y: 1, z: 0, rot: 0, color: C.orange }
+      ],
+      steps: [
+        { op: 'add', type: 'bar', x: 1, y: 1, rot: 1, color: C.yellow },
+        { op: 'add', type: 'cube', x: 2, y: 1, rot: 0, color: C.teal }
+      ]
+    },
+    {
+      id: 'flying-eave', name: '飞檐', tier: 2,
+      hint: '先在地上摆好拐角，再把长条架上两块方块。',
+      initial: [
+        { id: 'l8-a', type: 'cube', x: 0, y: 0, z: 0, rot: 0, color: C.blue },
+        { id: 'l8-b', type: 'cube', x: 1, y: 0, z: 0, rot: 0, color: C.purple }
+      ],
+      steps: [
+        { op: 'add', type: 'corner', x: 2, y: 1, rot: 0, color: C.orange },
+        { op: 'add', type: 'bar', x: 0, y: 0, rot: 0, color: C.teal }
+      ]
+    },
+    {
+      id: 'three-steps', name: '三级台阶', tier: 2,
+      hint: '中间那块方块先落地，再在它头顶加一块。',
+      initial: [
+        { id: 'l9-ramp', type: 'slope', x: 0, y: 0, z: 0, rot: 0, color: C.teal },
+        { id: 'l9-top', type: 'cube', x: 2, y: 0, z: 0, rot: 0, color: C.purple }
+      ],
+      steps: [
+        { op: 'add', type: 'cube', x: 1, y: 0, rot: 0, color: C.orange },
+        { op: 'add', type: 'cube', x: 1, y: 0, rot: 0, color: C.yellow }
+      ]
+    },
+    {
+      id: 'twin-peaks', name: '双峰', tier: 2,
+      hint: '两座小山的山顶各放一块方块。',
+      initial: [
+        { id: 'l10-a', type: 'cube', x: 0, y: 1, z: 0, rot: 0, color: C.blue },
+        { id: 'l10-b', type: 'cube', x: 2, y: 1, z: 0, rot: 0, color: C.purple },
+        { id: 'l10-c', type: 'corner', x: 1, y: 0, z: 0, rot: 0, color: C.orange }
+      ],
+      steps: [
+        { op: 'add', type: 'cube', x: 0, y: 1, rot: 0, color: C.teal },
+        { op: 'add', type: 'cube', x: 2, y: 1, rot: 0, color: C.yellow }
+      ]
+    },
+    {
+      id: 'hidden-gap', name: '藏在中间', tier: 2,
+      hint: '两根长条平行摆放，缺口刚好能再放一根。',
+      initial: [
+        { id: 'l11-a', type: 'bar', x: 0, y: 1, z: 0, rot: 1, color: C.blue },
+        { id: 'l11-b', type: 'bar', x: 2, y: 1, z: 0, rot: 1, color: C.purple }
+      ],
+      steps: [
+        { op: 'add', type: 'bar', x: 1, y: 1, rot: 1, color: C.orange },
+        { op: 'add', type: 'cube', x: 1, y: 1, rot: 0, color: C.teal }
+      ]
+    },
+    {
+      id: 'crossroad', name: '十字路口', tier: 2,
+      hint: '拐角铺在底层，长条就能横跨在它上面。',
+      initial: [
+        { id: 'l12-a', type: 'bar', x: 1, y: 0, z: 0, rot: 0, color: C.blue },
+        { id: 'l12-b', type: 'corner', x: 1, y: 2, z: 0, rot: 0, color: C.purple }
+      ],
+      steps: [
+        { op: 'add', type: 'cube', x: 1, y: 1, rot: 0, color: C.orange },
+        { op: 'add', type: 'bar', x: 1, y: 2, rot: 1, color: C.teal }
+      ]
+    },
+    {
+      id: 'ramp-pair', name: '双坡小屋', tier: 3,
+      hint: '底层的两个斜坡朝向不同，先铺好它们再盖方块。',
+      initial: [],
+      steps: [
+        { op: 'add', type: 'slope', x: 0, y: 1, rot: 0, color: C.teal },
+        { op: 'add', type: 'slope', x: 2, y: 1, rot: 2, color: C.blue },
+        { op: 'add', type: 'cube', x: 1, y: 1, rot: 0, color: C.orange },
+        { op: 'add', type: 'cube', x: 1, y: 1, rot: 0, color: C.yellow }
+      ]
+    },
+    {
+      id: 'stepped-gable', name: '阶梯山墙', tier: 3,
+      hint: '斜坡可以放在平台上，但不能再往斜坡上叠东西。',
+      initial: [
+        { id: 'l14-a', type: 'corner', x: 0, y: 1, z: 0, rot: 0, color: C.blue },
+        { id: 'l14-b', type: 'cube', x: 3, y: 2, z: 0, rot: 0, color: C.purple }
+      ],
+      steps: [
+        { op: 'add', type: 'cube', x: 0, y: 1, rot: 0, color: C.orange },
+        { op: 'add', type: 'slope', x: 0, y: 1, rot: 0, color: C.teal },
+        { op: 'add', type: 'corner', x: 1, y: 2, rot: 1, color: C.yellow }
+      ]
+    },
+    {
+      id: 'overhang', name: '小挑檐', tier: 3,
+      hint: '先铺拐角，再把横梁架在两根并排的长条上。',
+      initial: [
+        { id: 'l15-a', type: 'bar', x: 0, y: 0, z: 0, rot: 1, color: C.purple },
+        { id: 'l15-b', type: 'bar', x: 1, y: 0, z: 0, rot: 1, color: C.blue }
+      ],
+      steps: [
+        { op: 'add', type: 'corner', x: 0, y: 0, rot: 0, color: C.orange },
+        { op: 'add', type: 'bar', x: 0, y: 0, rot: 0, color: C.teal },
+        { op: 'add', type: 'cube', x: 2, y: 2, rot: 0, color: C.yellow }
+      ]
+    },
+    {
+      id: 'hill-and-valley', name: '山谷', tier: 3,
+      hint: '两个斜坡一左一右，中间留一条通道。',
+      initial: [],
+      steps: [
+        { op: 'add', type: 'slope', x: 1, y: 1, rot: 1, color: C.teal },
+        { op: 'add', type: 'slope', x: 2, y: 1, rot: 3, color: C.blue },
+        { op: 'add', type: 'cube', x: 0, y: 1, rot: 0, color: C.orange },
+        { op: 'add', type: 'corner', x: 1, y: 2, rot: 0, color: C.purple },
+        { op: 'add', type: 'cube', x: 1, y: 2, rot: 0, color: C.yellow }
+      ]
+    },
+    {
+      id: 'puzzle-box', name: '百宝箱', tier: 3,
+      hint: '左边和右边各留了空位，拐角、长条和斜坡都要用上。',
+      initial: [
+        { id: 'l17-a', type: 'corner', x: 1, y: 1, z: 0, rot: 1, color: C.blue },
+        { id: 'l17-b', type: 'bar', x: 3, y: 0, z: 0, rot: 1, color: C.purple },
+        { id: 'l17-c', type: 'slope', x: 1, y: 2, z: 0, rot: 3, color: C.teal },
+        { id: 'l17-d', type: 'cube', x: 2, y: 3, z: 0, rot: 0, color: C.orange }
+      ],
+      steps: [
+        { op: 'add', type: 'cube', x: 0, y: 1, rot: 0, color: C.orange },
+        { op: 'add', type: 'bar', x: 0, y: 0, rot: 0, color: C.yellow },
+        { op: 'add', type: 'cube', x: 3, y: 2, rot: 0, color: C.coral },
+        { op: 'add', type: 'slope', x: 3, y: 2, rot: 1, color: C.teal }
+      ]
+    },
+    {
+      id: 'master-builders', name: '大师工坊', tier: 3,
+      hint: '先铺好四块底层积木，再把最后的方塔盖在转弯处。',
+      initial: [],
+      steps: [
+        { op: 'add', type: 'bar', x: 0, y: 1, rot: 0, color: C.purple },
+        { op: 'add', type: 'slope', x: 3, y: 2, rot: 2, color: C.teal },
+        { op: 'add', type: 'corner', x: 1, y: 2, rot: 0, color: C.blue },
+        { op: 'add', type: 'cube', x: 1, y: 0, rot: 0, color: C.orange },
+        { op: 'add', type: 'bar', x: 1, y: 2, rot: 1, color: C.yellow },
+        { op: 'add', type: 'cube', x: 1, y: 2, rot: 0, color: C.coral }
+      ]
+    }
+  ];
+
+  var levels = defs.map(define);
+  var byId = {};
+  levels.forEach(function (level) { byId[level.id] = level; });
+  var chapters = E.CHAPTERS.map(function (chapter) {
+    return {
+      id: chapter.id, tier: chapter.tier, name: chapter.name, subtitle: chapter.subtitle,
+      levelIds: chapter.levelIds.slice(), levels: chapter.levelIds.map(function (id) { return byId[id]; })
+    };
+  });
+
+  return {
+    list: levels, levels: levels, byId: byId, chapters: chapters,
+    get: function (id) { return byId[id] || null; },
+    count: levels.length
+  };
+});
+
+</script>
+<script>
+/* 积木造影社 · 等距 3D 场景渲染（无依赖，可独立运行） */
+(function (root) {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var VB_W = 640, VB_H = 520;
+  var N = 4, H = 1;                       // 4×4 格，格高 1
+  var S = 58, SX = 63, SY = 28;        // 等距投影比例（1 : 1.732 : 1）
+  var O = { x: 320, y: 357 };             // 世界原点 (0,0,0) 的屏幕位置
+
+  var COLORS = {
+    amber:  ['#FFD27A', '#FFB23F', '#D97F16', '#8A4A08', '#FFE8B8'],
+    blue:   ['#8CCBFF', '#4E9EF0', '#2C6FC4', '#163F7A', '#D8EEFF'],
+    violet: ['#C9A8FF', '#9C78F0', '#6E4BC6', '#3D267E', '#EDE0FF'],
+    teal:   ['#7FE6D2', '#38BFAE', '#1E9186', '#0D5750', '#D2FAF2']
+  };
+
+  /* ---------- 小工具 ---------- */
+  function num(v, d) { v = Number(v); return isFinite(v) ? v : d; }
+  const sides = ["正面","右面","背面","左面"];
+  const tints = ["#315db9","#127c91","#8156b8","#b66630"];
+  function f(n) { return Math.round(n * 100) / 100; }
+  function pts(list) { return list.map(function (p) { return f(p[0]) + ',' + f(p[1]); }).join(' '); }
+
+  /* ---------- 视角旋转：x,y → y,3-x，每四分之一圈一次 ---------- */
+  function rot(x, y, view) {
+    var k = ((Math.round(num(view, 0)) % 4) + 4) % 4, i, t;
+    for (i = 0; i < k; i++) { t = x; x = y; y = N - 1 - t; }
+    return [x, y];
+  }
+  function unrot(x, y, view) {
+    var k = ((Math.round(num(view, 0)) % 4) + 4) % 4, i, t;
+    for (i = 0; i < k; i++) { t = x; x = N - 1 - y; y = t; }
+    return [x, y];
+  }
+  function rotDir(dx, dy, view) {
+    var k = ((Math.round(num(view, 0)) % 4) + 4) % 4, i, t;
+    for (i = 0; i < k; i++) { t = dx; dx = dy; dy = -t; }
+    return [dx, dy];
+  }
+
+  /* ---------- 等距投影：观察者位于 +x/-y/+z 方向 ---------- */
+  function P(x, y, z) {
+    return [O.x + (x + y - N) * SX, O.y + (x - y) * SY - z * S];
+  }
+  // 屏幕 (sx,sy) 反算某高度 z 平面上的世界点
+  function planeAt(sx, sy, z) {
+    var a = (sx - O.x) / SX + N, b = (sy - O.y + z * S) / SY;
+    return [(a + b) / 2, (a - b) / 2];
+  }
+
+  /* ---------- 积木几何 ---------- */
+  function normPiece(p, index) {
+    var cells = (p && Array.isArray(p.cells)) ? p.cells : [];
+    var cs = [], base = Infinity, i, c;
+    for (i = 0; i < cells.length; i++) {
+      c = cells[i]; if (!c) continue;
+      c = [Math.round(num(c[0], 0)), Math.round(num(c[1], 0)), Math.round(num(c[2], 0))];
+      cs.push(c); if (c[2] < base) base = c[2];
+    }
+    if (!cs.length) return null;
+    return {
+      type: p.type || 'cube', color: ({bar:'blue',L:'violet',corner:'violet',slope:'teal'})[p.type] || 'amber',
+      cells: cs, base: base, high: p.high || [1, 0], index: index,
+      valid: p.valid !== false, ghost: !!p.ghost, hint: !!p.hint
+    };
+  }
+  // All polygons retain the coordinates of the cell they were cut from.
+  function visibleFaces(piece, view, all) {
+    const faces=[], own=new Set(piece.cells.map(c=>c.join(',')));
+    const [dx,dy]=rotDir(...piece.high,view);
+    for (const [x,y,z] of piece.cells) {
+      const [i,j]=rot(x,y,view);
+      const h=(u,v)=>piece.type!=='slope'?1:dx ? (dx>0?u:1-u) : (dy>0?v:1-v);
+      const v=(u,w,top=true)=>[i+u,j+w,z+(top?h(u,w):0)];
+      const a=v(0,0),b=v(1,0),c=v(1,1),d=v(0,1);
+      const depth=i-j+z;
+      const put=(kind,poly)=>faces.push({kind,poly,depth,x,y});
+      const adjacent=(u,w)=>own.has([...unrot(i+u,j+w,view),z].join(','));
+      if (!adjacent(0,-1)&&(h(0,0)||h(1,0))) put('front',[v(0,0,false),v(1,0,false),b,a]);
+      if (!adjacent(1,0)&&(h(1,0)||h(1,1))) put('right',[v(1,0,false),v(1,1,false),c,b]);
+      put(piece.type==='slope'?'slope':'top',[a,b,c,d]);
+    }
+    return faces;
+  }
+  function silhouette(piece, v, axis, cell, P) {
+    const [x,y]=rot(cell[0],cell[1],v), z=cell[2];
+    const dir=piece.type==='slope'?rotDir(...piece.high,v)[axis]:0;
+    const at=(u,h)=>axis===0?P(x+u,N,z+h):P(0,y+u,z+h);
+    return pts([at(0,0),at(1,0),at(1,dir<0?0:1),at(0,dir>0?0:1)]);
+  }
+  
+  // Rotate in the horizontal plane before projecting. Snapping only the face
+  // selection keeps the mesh continuous across the mid-turn visibility change.
+  function frame(turn) {
+    const nearest=Math.round(turn), v=((nearest%4)+4)%4;
+    const angle=(turn-nearest)*Math.PI/2, cos=Math.cos(angle), sin=Math.sin(angle);
+    return { v, project(x,y,z) {
+      const dx=x-N/2, dy=y-N/2;
+      return P(N/2+dx*cos+dy*sin,N/2+dy*cos-dx*sin,z);
+    }};
+  }
+  function build(svg, pieces, view, ghost, hint, options={}) {
+    const {v,project:P}=frame(view);
+    const inMotion=!Number.isInteger(view);
+    if(options.top) return plan(pieces,v,ghost,hint,options);
+
+    var list = [], i, k, out = [];
+    var raw = Array.isArray(pieces) ? pieces : [];
+    for (i = 0; i < raw.length; i++) { var np = normPiece(raw[i], i); if (np) list.push(np); }
+    var g = ghost ? normPiece(ghost, -1) : null; if (g) g.ghost = true;
+    var h = hint ? normPiece(hint, -1) : null; if (h) h.hint = true;
+
+    out.push('<svg xmlns="' + NS + '" viewBox="0 0 ' + VB_W + ' ' + VB_H + '" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="积木立体场景">');
+    out.push('<defs>');
+
+    out.push('<linearGradient id="rimTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A8FE8"/><stop offset="1" stop-color="#3F5FC4"/></linearGradient>');
+    out.push('<linearGradient id="rimSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F5FC4"/><stop offset="1" stop-color="#2A3F94"/></linearGradient>');
+    out.push('<linearGradient id="ivoryTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF4"/><stop offset="1" stop-color="#F3EAD2"/></linearGradient>');
+    out.push('<linearGradient id="wallFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFF3F7" stop-opacity=".55"/><stop offset="1" stop-color="#8FE3EE" stop-opacity=".18"/></linearGradient>');
+    out.push('<linearGradient id="wallRight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8ECF5" stop-opacity=".5"/><stop offset="1" stop-color="#7FD8E8" stop-opacity=".16"/></linearGradient>');
+
+    out.push('<filter id="soft" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="7"/></filter>');
+    out.push('<filter id="blur2" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>');
+    out.push('<filter id="wallBlur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.2"/></filter>');
+    // 每种颜色的面渐变
+    Object.keys(COLORS).forEach(function (name) {
+      var c = COLORS[name];
+      out.push('<linearGradient id="top_' + name + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient>');
+      out.push('<linearGradient id="right_' + name + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient>');
+      out.push('<linearGradient id="front_' + name + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[2] + '"/><stop offset="1" stop-color="' + c[3] + '"/></linearGradient>');
+    });
+    out.push('</defs>');
+
+    
+  /* 底座：4×4 厚象牙盘 + 蓝紫边沿 */
+    var baseZ = -0.46;
+    var topCorners = [P(0, 0, 0), P(N, 0, 0), P(N, N, 0), P(0, N, 0)];
+    var botCorners = [P(0, 0, baseZ), P(N, 0, baseZ), P(N, N, baseZ), P(0, N, baseZ)];
+    // 底座接触阴影
+    out.push('<g filter="url(#soft)" opacity=".42"><polygon points="' + pts([P(0, 0, baseZ - 0.12), P(N, 0, baseZ - 0.12), P(N, N, baseZ - 0.12), P(0, N, baseZ - 0.12)]) + '" fill="#1B2A4A"/></g>');
+    // 边沿侧面（右、前）
+    out.push('<polygon points="' + pts([topCorners[1], topCorners[2], botCorners[2], botCorners[1]]) + '" fill="' + tints[(v+1)%4] + '" pointer-events="none"/>');
+    out.push('<polygon points="' + pts([topCorners[0], topCorners[1], botCorners[1], botCorners[0]]) + '" fill="' + tints[v] + '" pointer-events="none"/>');
+    out.push('<polygon points="' + pts([topCorners[1], topCorners[2], botCorners[2], botCorners[1]]) + '" fill="none" stroke="#1E2F6E" stroke-opacity=".35" stroke-width="1.5"/>');
+    // 顶面
+    out.push('<polygon points="' + pts(topCorners) + '" fill="url(#rimTop)" pointer-events="none"/>');
+    out.push('<polygon points="' + pts([P(0.05, 0.05, 0), P(N - 0.05, 0.05, 0), P(N - 0.05, N - 0.05, 0), P(0.05, N - 0.05, 0)]) + '" fill="url(#ivoryTop)"/>');
+    // 4×4 格子（每格可点，data-x/data-y 为世界格）
+    for (k = 0; k < N * N; k++) {
+      var gx = k % N, gy = Math.floor(k / N);
+      var w = unrot(gx, gy, v);
+      var q = [P(gx, gy, 0), P(gx + 1, gy, 0), P(gx + 1, gy + 1, 0), P(gx, gy + 1, 0)];
+      out.push('<polygon points="' + pts(q) + '" fill="' + ((gx + gy) % 2 ? '#FBF3DD' : '#FFF9EC') + '" stroke="#D9CDB0" stroke-width="1.2" data-floor="1" data-x="' + w[0] + '" data-y="' + w[1] + '" data-i="-1"/>');
+    }
+    out.push('<polygon points="' + pts(topCorners) + '" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.5" pointer-events="none"/>');
+
+    /* 投影墙：后墙 y=N（正面）与左墙 x=0（右面） */
+    var wallH = 4;
+    const wallOpacity=(a,b)=>Math.min(1,Math.abs(a[0]-b[0])/155);
+    // 后墙 y=N
+    var bq = [P(0, N, 0), P(N, N, 0), P(N, N, wallH), P(0, N, wallH)];
+    out.push('<g class="wall wall-back" data-direction="' + sides[v] + '" opacity="'+wallOpacity(bq[0],bq[1])+'"><polygon points="' + pts(bq) + '" fill="url(#wallFront)" stroke="#62ABCE" stroke-opacity=".8" stroke-width="1.5"/>');
+    // 墙网格
+    for (k = 0; k <= N; k++) {
+      out.push('<line x1="' + f(P(k, N, 0)[0]) + '" y1="' + f(P(k, N, 0)[1]) + '" x2="' + f(P(k, N, wallH)[0]) + '" y2="' + f(P(k, N, wallH)[1]) + '" stroke="#62ABCE" stroke-opacity=".5" stroke-width="1"/>');
+    }
+    for (k = 1; k <= 4; k++) {
+      out.push('<line x1="' + f(P(0, N, k)[0]) + '" y1="' + f(P(0, N, k)[1]) + '" x2="' + f(P(N, N, k)[0]) + '" y2="' + f(P(N, N, k)[1]) + '" stroke="#62ABCE" stroke-opacity=".5" stroke-width="1"/>');
+    }
+    // 墙上影子（积木在墙上的投影：沿 y 方向压到 y=N）
+    out.push('<g class="wall-shadow" fill="#3D8DD1" opacity=".35" pointer-events="none">');
+    for (i = 0; i < list.length; i++) {
+      var pc = list[i];
+      for (k = 0; k < pc.cells.length; k++) {
+        var cc = pc.cells[k], rq = rot(cc[0], cc[1], v);
+        var z0 = cc[2], z1 = cc[2] + 1;
+        out.push('<polygon points="' + silhouette(pc,v,0,cc,P) + '"/>');
+      }
+    }
+    out.push('</g>');
+    out.push('</g>');
+    // 左墙 x=0
+    var lq = [P(0, 0, 0), P(0, N, 0), P(0, N, wallH), P(0, 0, wallH)];
+    out.push('<g class="wall wall-left" data-direction="' + sides[(v+1)%4] + '" opacity="'+wallOpacity(lq[0],lq[1])+'"><polygon points="' + pts(lq) + '" fill="url(#wallRight)" stroke="#62ABCE" stroke-opacity=".8" stroke-width="1.5"/>');
+    for (k = 0; k <= N; k++) {
+      out.push('<line x1="' + f(P(0, k, 0)[0]) + '" y1="' + f(P(0, k, 0)[1]) + '" x2="' + f(P(0, k, wallH)[0]) + '" y2="' + f(P(0, k, wallH)[1]) + '" stroke="#62ABCE" stroke-opacity=".5" stroke-width="1"/>');
+    }
+    for (k = 1; k <= 4; k++) {
+      out.push('<line x1="' + f(P(0, 0, k)[0]) + '" y1="' + f(P(0, 0, k)[1]) + '" x2="' + f(P(0, N, k)[0]) + '" y2="' + f(P(0, N, k)[1]) + '" stroke="#62ABCE" stroke-opacity=".5" stroke-width="1"/>');
+    }
+    out.push('<g class="wall-shadow" fill="#3D8DD1" opacity=".35" pointer-events="none">');
+    for (i = 0; i < list.length; i++) {
+      var pl = list[i];
+      for (k = 0; k < pl.cells.length; k++) {
+        var cl = pl.cells[k], rl = rot(cl[0], cl[1], v);
+        var lz0 = cl[2], lz1 = cl[2] + 1;
+        out.push('<polygon points="' + silhouette(pl,v,1,cl,P) + '"/>');
+      }
+    }
+    out.push('</g>');
+    out.push('</g>');
+
+    function label(a,b,side) {
+      const angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+      const pos='translate('+f((a[0]+b[0])/2)+' '+f((a[1]+b[1])/2+13)+') rotate('+f(angle)+')';
+      out.push('<text transform="'+pos+'" opacity="'+wallOpacity(a,b)+'" text-anchor="middle" dominant-baseline="central" font-weight="800" font-size="16" fill="white" pointer-events="none">'+sides[side]+'</text>');
+    }
+    label(topCorners[0],topCorners[1],v);
+    label(topCorners[1],topCorners[2],(v+1)%4);
+    const occupied=new Set(), solidPolys=[];
+    out.push('<g fill="#1b2a4a" opacity=".23" filter="url(#blur2)" pointer-events="none">');
+    list.forEach(p=>p.cells.forEach(([x,y,z])=>{
+      if(z!==0) return;
+      occupied.add(x+','+y);
+      const [a,b]=rot(x,y,v);
+      out.push('<polygon points="'+pts([P(a,b,0),P(a+1,b,0),P(a+1,b+1,0),P(a,b+1,0)])+'"/>');
+    }));
+    out.push('</g>');
+
+    /* 积木：按深度排序（远→近） */
+    var items = [];
+    list.forEach(p=>{
+      const byDepth=new Map();
+      for(const face of visibleFaces(p,v,list)){
+        if(!byDepth.has(face.depth))byDepth.set(face.depth,[]);
+        byDepth.get(face.depth).push(face);
+      }
+      byDepth.forEach((faces,depth)=>items.push({piece:p,faces,depth}));
+    });
+    items.sort((a,b)=>a.depth-b.depth);
+    
+    items.forEach(function (it) {
+      var p = it.piece, c = COLORS[p.color] || COLORS.amber;
+      out.push('<g class="solid-piece" data-i="' + p.index + '" data-color="' + p.color + '">');
+      
+      it.faces.forEach(function (F) {
+        var poly = F.poly.map(function (q) { return P(q[0], q[1], q[2]); });
+        var fill, stroke, sw, hitXY;
+        if (F.kind === 'top') { fill = 'url(#top_' + p.color + ')'; stroke = c[4]; sw = 1.4; }
+        else if (F.kind === 'right') { fill = 'url(#right_' + p.color + ')'; stroke = c[1]; sw = 1.2; }
+        else if (F.kind === 'front') { fill = 'url(#front_' + p.color + ')'; stroke = c[2]; sw = 1.2; }
+        else if (F.kind === 'slope') {
+          // 三角斜坡面：用顶面渐变 + 高光
+          fill = 'url(#top_' + p.color + ')'; stroke = c[4]; sw = 1.4;
+        } else { fill = 'url(#front_' + p.color + ')'; stroke = c[2]; sw = 1.2; }
+        solidPolys.push(poly);
+        hitXY=[F.x,F.y];
+        out.push('<polygon data-face="'+F.kind+'" points="' + pts(poly) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round" data-x="' + hitXY[0] + '" data-y="' + hitXY[1] + '" data-i="' + p.index + '"/>');
+        // 棱线高光
+        if (F.kind === 'top' || F.kind === 'slope') {
+          out.push('<polyline points="' + pts([poly[0], poly[1], poly[2]]) + '" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round" pointer-events="none"/>');
+        } else if (F.kind === 'right' || F.kind === 'front') {
+          out.push('<line x1="' + f(poly[0][0]) + '" y1="' + f(poly[0][1]) + '" x2="' + f(poly[1][0]) + '" y2="' + f(poly[1][1]) + '" stroke="#FFFFFF" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round" pointer-events="none"/>');
+        }
+      });
+      out.push('</g>');
+    });
+
+    /* 幽灵 / 提示叠加层（半透明虚线，pointer-events:none） */
+    function overlay(ov, kind) {
+      if (!ov) return;
+      var col = COLORS[ov.color] || COLORS.amber;
+      var strokeCol = ov.valid === false ? '#FF7A59' : (kind === 'hint' ? '#F39421' : '#2E86FF');
+      var fillCol = ov.valid === false ? '#FF7A59' : (kind === 'hint' ? '#F39421' : '#2E86FF');
+      out.push('<g class="overlay ' + kind + (ov.valid === false ? ' invalid' : ' valid') + '" pointer-events="none" opacity="' + (ov.valid === false ? '.55' : '.75') + '">');
+      var ovAll = list.concat([ov]);
+      var faces = visibleFaces(ov, v, ovAll);
+      faces.sort(function (a, b) { return a.depth - b.depth; });
+      faces.forEach(function (F) {
+        var poly = F.poly.map(function (q) { return P(q[0], q[1], q[2]); });
+        out.push('<polygon points="' + pts(poly) + '" fill="' + fillCol + '" fill-opacity=".16" stroke="' + strokeCol + '" stroke-width="2.2" stroke-dasharray="6 5" stroke-linejoin="round"/>');
+        if (kind === 'hint') out.push('<polygon points="' + pts(poly) + '" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="2 6" stroke-linejoin="round"/>');
+      });
+      out.push('</g>');
+    }
+    // A small target just behind the occluding edge preserves the ordinary
+    // stacking area on the top face. Its coordinates belong to the floor.
+    if (!options.erase && !inMotion) {
+      for(let x=0;x<N;x++) for(let y=0;y<N;y++) {
+        if(occupied.has(x+','+y)) continue;
+        const [i,j]=rot(x,y,v), [cx,cy]=P(i+.5,j+.5,0);
+        // Leave half-visible cells directly accessible. At the far rim even
+        // a sliver of visible floor can be hard to hit, so offer the shortcut.
+        const blocked=(dx,dy)=>solidPolys.some(poly=>inside(cx+dx,cy+dy,poly));
+        const coverage=[[-18,-7],[18,-7],[-18,7],[18,7],[0,-16],[0,16]].filter(([dx,dy])=>blocked(dx,dy)).length;
+        if(coverage<5 && !((j===N-1||i===0)&&coverage>=2)) continue;
+        if(h && !h.cells.some(([a,b])=>a===x&&b===y))continue;
+        out.push('<g class="behind" transform="translate('+cx+' '+(cy-54)+')" data-x="'+x+'" data-y="'+y+'" data-i="-1" data-behind="1"><title>放在后方空格</title>'+
+          '<circle r="19" fill="transparent"/><circle r="13" fill="#fff" stroke="#5196dc" stroke-width="2"/>'+
+          '<path d="M-5 0H5M0-5V5" fill="none" stroke="#236bb4" stroke-width="2.8" stroke-linecap="round"/></g>');
+      }
+    }
+    overlay(g, 'ghost');
+    if (!g) overlay(h, 'hint');
+
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function inside(x,y,poly) {
+    let hit=false;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++) {
+      const [a,b]=poly[i], [c,d]=poly[j];
+      if((b>y)!==(d>y) && x<(c-a)*(y-b)/(d-b)+a) hit=!hit;
+    }
+    return hit;
+  }
+
+  // Straight down, only the highest occupied face of each column is selectable.
+  function plan(pieces,v,ghost,hint,options) {
+    const columns=new Map(), projected=ghost||hint;
+    const active=new Set((projected?.cells||[]).map(([x,y])=>x+','+y));
+    const color=ghost?(ghost.valid?'#277cd9':'#db5548'):'#e88a23';
+    pieces.forEach((piece,i)=>piece.cells.forEach(([x,y,z])=>{
+      const key=x+','+y;
+      if(!columns.has(key)||columns.get(key).z<z)columns.set(key,{i,z,piece});
+    }));
+    const out=['<g class="plan-board"><rect x="99" y="36" width="442" height="449" rx="22" fill="'+tints[v]+'"/><rect x="99" y="31" width="442" height="442" rx="22" fill="#fffdf7" stroke="#bacfe2" stroke-width="3"/>'];
+    for(let col=0;col<N;col++) for(let row=0;row<N;row++){
+      const [x,y]=unrot(col,N-1-row,v), key=x+','+y;
+      const top=columns.get(key), i=top?.i??-1;
+      const fill=top?COLORS[normPiece(top.piece,i).color][1]:((row+col)%2?'#f3f5ee':'#faf8ed');
+      out.push('<g transform="translate('+(110+col*105)+' '+(42+row*105)+')" data-x="'+x+'" data-y="'+y+'" data-i="'+i+'" '+(top?'data-face="top"':'data-floor="1"')+'>');
+      out.push('<rect width="105" height="105" fill="transparent"/><rect x="2" y="2" width="101" height="101" rx="11" fill="'+fill+'" stroke="'+(top?'#ffffff':'#d5deeb')+'" stroke-width="2"/>');
+      if(top){
+        out.push('<text x="52.5" y="55" text-anchor="middle" dominant-baseline="central" fill="#142d50" font-size="32" font-weight="800" pointer-events="none">'+(top.z+1)+'</text>');
+        if(top.piece.type==='slope'){
+          const [dx,dy]=rotDir(...top.piece.high,v);
+          out.push('<path transform="rotate('+Math.atan2(-dy,dx)*180/Math.PI+' 52.5 52.5)" d="M88 21V84M72 52H87M79 44l8 8-8 8" fill="none" stroke="#12564f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>');
+        }
+      }
+      if(active.has(key))out.push('<rect x="5" y="5" width="95" height="95" rx="10" fill="'+color+'" fill-opacity=".16" stroke="'+color+'" stroke-width="5" stroke-dasharray="11 5" pointer-events="none"/>');
+      out.push('</g>');
+    }
+    [[320,504],[579,254],[320,16],[61,254]].forEach(([x,y],n)=>{
+      const side=(n+v)%4;
+      out.push('<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="800" fill="'+tints[side]+'">'+sides[side]+'</text>');
+    });
+    return out.join('')+'</g>';
+  }
+
+  // Tray previews share the same geometry and camera as the building table.
+  function thumbnail(piece,view) {
+    const p=normPiece(piece,0), palette=COLORS[p.color], points=[];
+    const faces=visibleFaces(p,view,[]).sort((a,b)=>a.depth-b.depth);
+    const result=faces.map(face=>{
+      const pts2d=face.poly.map(coord=>P(...coord));
+      points.push(...pts2d);
+      const shade=face.kind==='front'?1:face.kind==='right'?2:0;
+      return '<polygon points="'+pts(pts2d)+'" stroke="#ffffff" stroke-opacity=".65" stroke-linejoin="round" stroke-width="2.8" fill="'+palette[shade]+'"/>';
+    });
+    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+    const x=Math.min(...xs),y=Math.min(...ys);
+    return {viewBox:[x-11,y-11,Math.max(...xs)-x+22,Math.max(...ys)-y+22].join(' '),html:result.join('')};
+  }
+
+  /* ---------- 公开 API ---------- */
+  function draw(svg, pieces, view, ghost, hint, options) {
+    if (!svg) return;
+    svg.innerHTML = build(svg, pieces, view, ghost, hint, options);
+  }
+  function hit(svg, target) {
+    var el = target;
+    while (el && el !== svg) {
+      if (el.getAttribute && el.getAttribute('data-i') !== null) {
+        var r = el.getBoundingClientRect ? el.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+        return {
+          x: Number(el.getAttribute('data-x')), y: Number(el.getAttribute('data-y')),
+          i: Number(el.getAttribute('data-i')), floor: el.getAttribute('data-floor') === '1',
+          rect: r, el: el
+        };
+      }
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  var api = { thumbnail, sides, tints, frame, draw: draw, build: build, hit: hit, rot: rot, unrot: unrot, planeAt: planeAt, P: P, COLORS: COLORS, VB_W: VB_W, VB_H: VB_H };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.Scene = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var PLAIN = {
+    '1': 'cube', '2': 'bar', '3': 'corner', '4': 'slope',
+    z: 'undo', y: 'redo', r: 'rotate', q: 'left', arrowleft: 'left', e: 'right', arrowright: 'right',
+    '0': 'home', f: 'top', h: 'hint'
+  };
+  var EDITABLE = /^(INPUT|TEXTAREA|SELECT)$/;
+  var HELP = [
+    '<dl>',
+    '<dt><kbd>D</kbd> + <kbd>鼠标左键</kbd></dt><dd>按住 D 连续移除，松开恢复</dd>',
+    '<dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>选择积木</dd>',
+    '<dt><kbd>R</kbd></dt><dd>旋转积木</dd>',
+    '<dt><kbd>Q</kbd> / <kbd>E</kbd></dt><dd>向左 / 向右转动视角</dd>',
+    '<dt><kbd>0</kbd></dt><dd>回到正面视角</dd>',
+    '<dt><kbd>F</kbd></dt><dd>切换俯视 / 立体视角</dd>',
+    '<dt><kbd>H</kbd></dt><dd>查看提示</dd>',
+    '<dt><kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>撤销 / 重做（可配合 Ctrl 或 ⌘）</dd>',
+    '<dt><kbd>Esc</kbd></dt><dd>取消当前操作</dd>',
+    '</dl>'
+  ].join('');
+
+  function hasEditableAttr(node) {
+    if (!node || node.nodeType !== 1 || typeof node.getAttribute !== 'function') return false;
+    var attr = node.getAttribute('contenteditable');
+    return attr !== null && attr.toLowerCase() !== 'false';
+  }
+
+  function isEditable(node) {
+    for (; node && node.nodeType === 1; node = node.parentNode) {
+      if (EDITABLE.test(node.tagName)) return true;
+      if (node.isContentEditable || hasEditableAttr(node)) return true;
+    }
+    return false;
+  }
+
+  window.GameKeys = {
+    helpHTML: HELP,
+
+    install: function (options) {
+      var opts = options || {};
+      var onAction = typeof opts.onAction === 'function' ? opts.onAction : function () {};
+      var onDeleteHold = typeof opts.onDeleteHold === 'function' ? opts.onDeleteHold : function () {};
+
+      function blocked() {
+        if (typeof opts.isBlocked !== 'function') return false;
+        try { return !!opts.isBlocked(); } catch (err) { return true; }
+      }
+
+      function inEditor(event) {
+        if (event.isComposing || event.keyCode === 229 || event.key === 'Process') return true;
+        if (isEditable(event.target) || isEditable(document.activeElement)) return true;
+        var path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+        for (var i = 0; i < path.length; i++) {
+          if (isEditable(path[i])) return true;
+        }
+        return false;
+      }
+
+      function actionFor(event) {
+        var lower = typeof event.key === 'string' ? event.key.toLowerCase() : '';
+        var mod = event.ctrlKey || event.metaKey;
+        if (mod || event.altKey) {
+          if (!mod || event.altKey) return null;
+          if (lower === 'z') return event.shiftKey ? 'redo' : 'undo';
+          if (lower === 'y') return event.shiftKey ? null : 'redo';
+          return null;
+        }
+        return PLAIN[lower] || null;
+      }
+
+      var held = false;
+
+      function releaseDelete() {
+        if (!held) return;
+        held = false;
+        onDeleteHold(false);
+      }
+
+      function onKeyDown(event) {
+        if (inEditor(event)) return;
+        var key = typeof event.key === 'string' ? event.key : '';
+        var lower = key.toLowerCase();
+        if (key === 'Escape') {
+          if (event.repeat) return;
+          event.preventDefault();
+          releaseDelete();
+          onAction('cancel');
+          return;
+        }
+        if (lower === 'd') {
+          if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+            if (blocked()) return;
+            event.preventDefault();
+            if (!held && !event.repeat) {
+              held = true;
+              onDeleteHold(true);
+            }
+          }
+          return;
+        }
+        if (event.repeat) return;
+        var action = actionFor(event);
+        if (!action || blocked()) return;
+        event.preventDefault();
+        onAction(action);
+      }
+
+      function onKeyUp(event) {
+        if (held && event.key && event.key.toLowerCase() === 'd') releaseDelete();
+      }
+      function onBlur() { releaseDelete(); }
+      function onVisibility() { if (document.hidden) releaseDelete(); }
+
+      window.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener('keyup', onKeyUp, true);
+      window.addEventListener('blur', onBlur);
+      document.addEventListener('visibilitychange', onVisibility);
+
+      return function cleanup() {
+        releaseDelete();
+        window.removeEventListener('keydown', onKeyDown, true);
+        window.removeEventListener('keyup', onKeyUp, true);
+        window.removeEventListener('blur', onBlur);
+        document.removeEventListener('visibilitychange', onVisibility);
+      };
+    }
+  };
+})();
+
+</script>
+<script>
+/* 积木造影社 game controller. Classic script, loaded after scene and data. */
+(function () {
+  'use strict';
+  var E = window.ShadowEngine, LEVELS = window.ShadowLevels.levels, Scene = window.Scene;
+  function $(id) { return document.getElementById(id); }
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+  let heldDelete=false, overhead=false, turnFrame=0, hover=null, press=null;
+  const erasing=()=>!!(heldDelete||app.erasing);
+  function clearFocus(){hover=null;press=null;$('targetInfo').hidden=true;}
+  function stopTurn(){
+    cancelAnimationFrame(turnFrame);turnFrame=0;board.classList.remove('turning');
+  }
+  function mapPiece(p) {
+    return { type: p.type === 'corner' ? 'L' : p.type, cells: E.pieceCells(p), high: [[1, 0], [0, 1], [-1, 0], [0, -1]][p.rot || 0] };
+  }
+  var board = $('board'), msg = $('message'), msgText = msg.querySelector('.message-text');
+  var matchPill = document.querySelector('.match-pill');
+  var pieceBtns = Array.prototype.slice.call(document.querySelectorAll('.piece'));
+  var projHosts = { front: $('frontGrid'), right: $('rightGrid'), top: $('topGrid') };
+  var projStatus = { front: $('frontStatus'), right: $('rightStatus'), top: $('topStatus') };
+  var projNames = { front: '正面投影', right: '右面投影', top: '上面投影' };
+  var STORE_KEY = 'shadow-workshop-progress-v1';
+  var app = {
+    mode: 'play', view: 0, selType: 'cube', selId: null, hint: null, modal: null,
+    levels: {}, sound: true, lastSound: 0, storageOk: true,
+    play: { levelIndex: 0, state: E.createState([]), hist: [], pos: 0 },
+    free: { state: E.createState([]), hist: [], pos: 0, challenge: null, solved: null }
+  };
+
+  function now() { return Date.now(); }
+  function store() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (err) { app.storageOk = false; return null; }
+  }
+  function save() { flushStore(); }
+  function dirty(h) {
+    return !!(h.challenge || (h.hist && h.pos > 0));
+  }
+
+  /* ---------- WebAudio (lazy, no external files) ---------- */
+  var actx = null;
+  function tone(freqs, dur, kind) {
+    if (!app.sound) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var t = actx.currentTime, i;
+      for (i = 0; i < freqs.length; i++) {
+        var o = actx.createOscillator(), g = actx.createGain(), at = t + i * dur * 0.55;
+        o.type = kind || 'sine'; o.frequency.value = freqs[i];
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(0.07, at + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + dur + 0.03);
+      }
+    } catch (err) {}
+  }
+  function sfx(kind) {
+    var t = now(); if (t - app.lastSound < 40) return; app.lastSound = t;
+    if (kind === 'place') tone([440, 660], 0.12, 'triangle');
+    else if (kind === 'remove') tone([520, 330], 0.12, 'triangle');
+    else if (kind === 'bad') tone([200, 160], 0.14, 'sawtooth');
+    else if (kind === 'win') tone([523, 659, 784, 1047], 0.26, 'triangle');
+    else if (kind === 'select') tone([700], 0.05, 'sine');
+    else tone([600], 0.07, 'triangle');
+  }
+
+  /* ---------- state helpers ---------- */
+  function cur() { return app.mode === 'free' ? app.free : app.play; }
+  function level() { return LEVELS[app.play.levelIndex] || LEVELS[0]; }
+
+  function pushHistory(h, label) {
+    h.hist = h.hist.slice(0, h.pos + 1);
+    h.hist.push({ state: E.cloneState(h.state), label: label || '' });
+    if (h.hist.length > 80) h.hist.shift();
+    h.pos = h.hist.length - 1;
+  }
+
+  function restore(h, idx) {
+    if (idx < 0 || idx >= h.hist.length) return false;
+    h.pos = idx;
+    h.state = E.cloneState(h.hist[idx].state);
+    return true;
+  }
+  function flushStore() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        v: 1, levels: app.levels, sound: app.sound, play: app.play, free: app.free, mode:app.mode
+      }));
+      app.storageOk=true;
+    } catch {app.storageOk=false;}
+  }
+  
+  /* ---------- projections (SVG masks: matched solid, missing dashed, extra hatched) ---------- */
+  const TRI = ['0,10 10,10 5,5','10,10 10,0 5,5','10,0 0,0 5,5','0,0 0,10 5,5'];
+  function maskSvg(mask, mode) {
+    const whole={15:'0,0 10,0 10,10 0,10',3:'0,10 10,10 10,0',9:'0,0 0,10 10,10',6:'0,0 10,0 10,10',12:'0,0 10,0 0,10'};
+    const parts=whole[mask]?[whole[mask]]:TRI.filter((_,i)=>mask&(1<<i));
+    const style=mode==='missing'?'fill="#e1efff" stroke="#3c7cce" stroke-width=".62" stroke-dasharray="1.45 1"':mode==='extra'?'fill="url(#extraHatch)" stroke="#e36652" stroke-width=".3"':'fill="#5199e9" stroke="#e6f5ff" stroke-width=".33"';
+    return parts.map(pts=>'<polygon points="'+pts+'" '+style+' stroke-linejoin="round"/>').join('');
+  }
+  var gridId = 0;
+  function drawGrid(host, actual, target, mode) {
+    var seed = 'eh' + (gridId++);
+    var html = '<svg viewBox="-1 -1 34 34" aria-hidden="true">' +
+      '<defs><pattern id="' + seed + '" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#ffb7ad"/><rect width="1.5" height="4" fill="#f27e6f"/></pattern></defs>' +
+      '<rect x="0" y="0" width="32" height="32" rx="3" fill="#f4f8fc" stroke="#e8f0f8"/>';
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) {
+      var i = r * 4 + c, a = actual.masks[i] || 0, t = target ? (target.masks[i] || 0) : 0;
+      html += '<g transform="translate(' + (c * 8) + ',' + (r * 8) + ')">' +
+        '<rect width="8" height="8" fill="#fbfdff" stroke="#dbe7f3" stroke-width="0.45"/>' +
+        '<g transform="scale(.8)">';
+      if (mode === 'compare') {
+        html += maskSvg(a & t, 'matched');
+        html += maskSvg(t & ~a, 'missing');
+        html += maskSvg(a & ~t, 'extra');
+      } else if (mode === 'actual') html += maskSvg(a, 'actual');
+      else html += maskSvg(t, 'target');
+      html += '</g></g>';
+    }
+    html += '</svg>';
+    host.innerHTML = html.replace(/url\(#extraHatch\)/g, 'url(#' + seed + ')');
+  }
+  function renderProjections() {
+    const h=cur(), goal=app.mode==='play'?level().target:h.challenge?.target;
+    const actual=E.orient(E.projections(h.state),app.view);
+    const target=goal&&E.orient(goal,app.view);
+    let n=0;
+    E.VIEWS.forEach((key,index)=>{
+      const host=projHosts[key], st=projStatus[key], dir=(app.view+index)%4;
+      const label=index===2?'俯视':Scene.sides[dir];
+      host.parentNode.querySelector('.dir-name').textContent=label;
+      host.parentNode.querySelector('.dot').style.background=index===2?'#31ad82':Scene.tints[dir];
+      host.setAttribute('aria-label',label+'投影');
+      drawGrid(host,actual[key],target?.[key],goal?'compare':'actual');
+      if(!goal){st.textContent='实时投影';st.className='proj-status';return;}
+      const diff=E.compareProjections(actual[key],target[key]);
+      if(diff.equal)n++;
+      st.textContent=diff.equal?'吻合':diff.extra.length?'有多余':'还差一点';
+      st.className='proj-status '+(diff.equal?'ok':diff.extra.length?'warn':'');
+    });
+    if (app.mode === 'play') {
+      matchPill.querySelector('strong').textContent = n + ' / 3';
+    } else if (h.challenge) matchPill.querySelector('strong').textContent = n + ' / 3';
+    else matchPill.querySelector('strong').textContent = h.state.pieces.length + ' 块';
+  }
+
+  /* ---------- toast ---------- */
+  function setMsg(text, good) {
+    if (!text) return;
+    msgText.textContent = text;
+    msg.classList.toggle('is-good', !!good);
+  }
+  function syncModeUI() {
+    var playBtn = $('playBtn'), freeBtn = $('freeBtn');
+    playBtn.classList.toggle('active', app.mode === 'play');
+    freeBtn.classList.toggle('active', app.mode === 'free');
+    playBtn.setAttribute('aria-pressed', app.mode === 'play' ? 'true' : 'false');
+    freeBtn.setAttribute('aria-pressed', app.mode === 'free' ? 'true' : 'false');
+    var sb = $('soundBtn');
+    sb.setAttribute('aria-pressed', app.sound ? 'true' : 'false');
+    sb.classList.toggle('is-off', !app.sound);
+    pieceBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-piece') === app.selType); });
+    $('levelTitle').textContent = app.mode === 'free' ? (app.free.challenge ? '复原作品' : '自由搭建') : level().name;
+    $('levelNum').textContent = app.mode === 'free' ? '自由' : String(app.play.levelIndex + 1);
+  }
+  function showScene(angle=app.view,ghost=null) {
+    const h=cur();
+    const tutorial=app.mode==='play'&&h.levelIndex===0&&h.pos===0&&app.selType==='cube';
+    const guide=app.hint?.piece || (!erasing()&&tutorial?level().solutionState.pieces.at(-1):null);
+    Scene.draw(board,h.state.pieces.map(mapPiece),angle,ghost,guide?mapPiece(guide):null,
+      {top:overhead,erase:erasing()});
+    board.classList.toggle('erasing',erasing());
+    board.dataset.view=String(app.view);
+    board.dataset.mode=overhead?'top':'iso';
+    const eraseIndex=erasing()?(hover?.i??-1):-1;
+    if(eraseIndex>=0) {
+      board.querySelectorAll('[data-i="'+eraseIndex+'"]').forEach(n=>n.classList.add('remove-target'));
+    }
+  }
+  function renderBoard(){
+    if(turnFrame)return;
+    let ghost=null, info='';
+    if(hover && !app.modal){
+      const {x,y,i,behind}=hover;
+      if(erasing()){
+        const p=cur().state.pieces[i];
+        info=p?(E.canRemove(cur().state,p.id).ok?'移除'+pieceName(p.type):'请先移除上面的积木'):'这里没有积木';
+      }else{
+        const r=resolveDrop(app.selType,app.rot||0,x,y);
+        const preview=r.ok?r.piece:{...r.preview,z:Math.min(3,E.columnTop(cur().state,x,y)||0)};
+        ghost=mapPiece(preview); ghost.valid=r.ok;
+        info=r.ok?(behind?'后方空格 · ':'')+'第 '+(r.z+1)+' 层':reasonText(r.reason);
+      }
+    }
+    const tip=$('targetInfo');
+    tip.hidden=!info;tip.textContent=info;
+    tip.classList.toggle('danger',erasing()||ghost?.valid===false);
+    showScene(app.view,ghost);
+  }
+  function turn(by) {
+    if(drag||!by)return;
+    stopTurn();clearFocus();
+    const from=app.view;
+    app.view=E.mod4(from+by);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!overhead&&!reduced){
+      board.classList.add('turning');
+      const start=performance.now(), duration=320+85*(Math.abs(by)-1);
+      function frame(now){
+        const t=Math.min(1,Math.max(0,(now-start)/duration));
+        if(t>=1){stopTurn();render();return;}
+        showScene(from+by*t*t*(3-2*t));
+        turnFrame=requestAnimationFrame(frame);
+      }
+      turnFrame=requestAnimationFrame(frame);
+    }
+    render();
+    setMsg('现在朝向'+Scene.sides[app.view]+'，右边是'+Scene.sides[(app.view+1)%4]+'。');
+    sfx('cam');
+  }
+  function toggleTop(){
+    stopTurn();clearFocus();overhead=!overhead;
+    render();
+    setMsg(overhead?'点空格放积木，数字表示层数，箭头指向斜坡高端。':'回到立体视角，点「＋」可以放到后方空格。');
+  }
+  function home(){
+    stopTurn();clearFocus();overhead=false;
+    if(app.view)turn(app.view===3?1:-app.view);
+    else {render();setMsg('已回到正面视角。');}
+  }
+  function setDisabled() {
+    const h=cur();
+    $('rotateBtn').disabled=erasing() || app.selType==='cube';
+    $('removeBtn').disabled=!h.state.pieces.length;
+    $('removeBtn').classList.toggle('active',erasing());
+    $('removeBtn').setAttribute('aria-pressed',String(erasing()));
+    $('undoBtn').disabled=h.pos<=0;
+    $('redoBtn').disabled=h.pos>=h.hist.length-1;
+  }
+  function render() {
+    const h=cur();
+    if(!h.state.pieces.length)app.erasing=false;
+    syncModeUI();setDisabled();renderProjections();renderBoard();
+    $('topBtn').setAttribute('aria-pressed',String(overhead));
+    $('topBtn').querySelector('span').textContent=overhead?'立体搭建':'俯视搭建';
+    $('homeBtn').disabled=!app.view&&!overhead;
+    $('removeBtn').classList.toggle('held',heldDelete);
+    $('removeBtn').querySelector('span:last-child').firstChild.textContent=erasing()?'移除中 ':'移除 ';
+    $('levelBtn').hidden=app.mode==='free';
+    $('challengeBtn').hidden=app.mode!=='free';
+    $('challengeBtn').textContent=h.challenge?'回到原作':'变成一道题';
+    $('challengeBtn').disabled=!h.challenge&&!h.state.pieces.length;
+    $('hintBtn').hidden=app.mode==='free'&&!h.challenge;
+    const preview=$('rotateBtn').querySelector('.orientation');
+    if(preview){
+      const t=app.selType, r=E.mod4((app.rot||0)-app.view);
+      const cells=E.shapeCells(t,r);
+      const fill={cube:'#FFA731',bar:'#439ced',corner:'#8b68db',slope:'#27ab96'}[t];
+      preview.innerHTML=t==='slope'?'<path d="M3 26 L28 26 L28 5 Z" fill="'+fill+'" transform="rotate('+(-90*r)+' 16 16)"/>':cells.map(([x,y])=>'<rect x="'+(2+x*15)+'" y="'+(17-y*15)+'" width="13" height="13" rx="2" fill="'+fill+'"/>').join('');
+    }
+    pieceBtns.forEach(b=>{b.classList.toggle('active',!erasing()&&b.dataset.piece===app.selType);b.setAttribute('aria-pressed',String(b.classList.contains('active')))});
+    pieceBtns.forEach(btn=>{
+      const type=btn.dataset.piece;
+      const rot=type===app.selType?app.rot:0;
+      const key=app.view+'-'+rot;
+      if(btn.dataset.direction===key)return;
+      const preview=Scene.thumbnail(mapPiece({type,x:0,y:0,z:0,rot}),app.view);
+      const svg=btn.querySelector('svg');
+      svg.setAttribute('viewBox',preview.viewBox);
+      svg.innerHTML=preview.html;
+      btn.dataset.direction=key;
+    });
+    const free=app.mode==='free'&&!h.challenge;
+    document.querySelector('.card-head h2').textContent=free?'实时影子':'对照影子';
+    document.querySelector('.card-head p').textContent=free?'搭好后，出题考考家人吧':'让三面投影都刚刚好';
+    document.querySelector('.legend').hidden=free;
+  }
+  
+  /* ---------- placement / logic ---------- */
+  function selPiece() {
+    var h = cur();
+    for (var i = 0; i < h.state.pieces.length; i++) if (h.state.pieces[i].id === app.selId) return h.state.pieces[i];
+    return null;
+  }
+  function reasonText(r) {
+    switch (r) {
+      case 'bounds': return '这里放不下啦，换个格子里吧。';
+      case 'uneven-support': return '两边高低不一样，这块积木会翘起来。';
+      case 'slope-top': return '斜坡上不能继续叠积木哦。';
+      case 'support': return '这块会悬空，要先有下面的支撑。';
+      case 'overlap': return '这里已经有积木啦。';
+      case 'slope-block': return '旁边有斜坡挡着，换个格子里吧。';
+      case 'type': return '这块积木有点不听话，换一块试试。';
+      default: return '这里暂时放不下，再换个位置试试吧。';
+    }
+  }
+  function resolveDrop(type,rot,x,y) {
+    const preferred=app.hint?.kind==='add'?app.hint.piece:null;
+    return E.dropAt(cur().state,type,rot,x,y,preferred);
+  }
+  function placeAt(type, rot, x, y) {
+    const h=cur(), r=resolveDrop(type,rot,x,y);
+    clearFocus();
+    if (!r.ok) { renderBoard();setMsg(reasonText(r.reason)); sfx('bad'); return false; }
+    h.state = r.state; pushHistory(h, 'add');
+    app.hint = null; app.selId = r.piece.id;
+    setMsg(r.z?'叠到了第 '+(r.z+1)+' 层。':heldDelete?'按住 D 继续移除。':'放好了，看看还有哪些虚线格。');
+    sfx('place');
+    afterChange();
+    return true;
+  }
+  function afterChange() {
+    var h = cur(); render(); flushStore();
+    if (app.mode === 'play') {
+      if (E.isSolved(h.state, level().target)) onSolved();
+    } else if (h.challenge && E.isSolved(h.state, h.challenge.target)) onFreeChallengeSolved();
+  }
+  function rotateSel(){
+    app.rot=((app.rot||0)+1)%4;app.hint=null;
+    setMsg('已转向，点格子放下'+pieceName(app.selType)+'。');sfx('rotate');render();
+  }
+  function removeSel() {
+    var h = cur(), p = selPiece();
+    if (!p) { setMsg('先点选一块想拿走的积木。'); return; }
+    var r = E.removePiece(h.state, p.id);
+    if (!r.ok) {
+      setMsg(r.reason === 'not-found' ? '找不到这块积木。' : (r.reason === 'support' ? '它上面还叠着积木，先拿走上面的吧。' : reasonText(r.reason)));
+      sfx('bad'); return;
+    }
+    h.state = r.state; pushHistory(h, 'remove');
+    app.selId = null; app.hint = null;
+    setMsg(heldDelete?'可以继续点选移除，松开 D 恢复搭建。':'已移除。想恢复可以点撤销。'); sfx('remove');
+    afterChange();
+  }
+
+  /* ---------- dialogs ---------- */
+  function closeModal() {
+    var m = $('swModal'); if (m) m.remove();
+    app.modal = null;document.querySelector('.app').inert=false;
+  }
+  function openModal(html, opts) {
+    stopTurn();clearFocus();heldDelete=false;render();closeModal();
+    var wrap = document.createElement('div');
+    wrap.id = 'swModal'; wrap.className = 'sw-modal';
+    wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML = '<div class="sw-dialog' + (opts && opts.wide ? ' wide' : '') + '">' + html + '</div>';
+    document.body.appendChild(wrap);
+    app.modal = wrap;document.querySelector('.app').inert=true;wrap.querySelector('button')?.focus({preventScroll:true});
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap) closeModal();
+    });
+    return wrap;
+  }
+  function onSolved() {
+    if (app.modal) return;
+    app.lastSound=0; sfx('win');
+    var idx = app.play.levelIndex, lv = level();
+    app.levels[lv.id] = app.levels[lv.id] || { done: false };
+    app.levels[lv.id].done = true;
+    app.levels[lv.id].best = app.levels[lv.id].best || app.play.state.pieces.length;
+    markLevelDone(idx);
+    flushStore();
+    var last = LEVELS.every(l=>app.levels[l.id]?.done);
+    var html = '<div class="sw-medal" aria-hidden="true"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="#fff3c4"/><circle cx="48" cy="48" r="32" fill="#ffd166"/><path d="M30 44l12 12 24-26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<h3>' + (last ? '太厉害啦，全部通关！' : '三面影子都吻合啦！') + '</h3>' +
+      '<p>' + (last ? '十八道关卡全部完成，你是真正的小小造影师。' : '「' + lv.name + '」完成，去试试下一道吧。') + '</p>' +
+      '<div class="sw-actions">' +
+      (last ? '<button type="button" class="sw-btn" data-act="stay">继续观察</button><button type="button" class="sw-btn primary" data-act="restart">从头再来</button>' :
+        '<button type="button" class="sw-btn" data-act="stay">继续观察</button><button type="button" class="sw-btn primary" data-act="next">下一题</button>') +
+      '</div>';
+    var m = openModal(html);
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!b) return;
+      var act = b.getAttribute('data-act');
+      closeModal();
+      if (act === 'next') loadLevel(idx+1<LEVELS.length?idx+1:LEVELS.findIndex(l=>!app.levels[l.id]?.done));
+      else if (act === 'restart') loadLevel(0);
+    });
+  }
+  function levelMenu() {
+    var cols = '';
+    var chapters = (window.ShadowEngine.CHAPTERS || []);
+    chapters.forEach(function (ch) {
+      cols += '<div class="sw-tier"><h4>' + ch.name + '<small>' + (ch.subtitle || '') + '</small></h4><div class="sw-levels">';
+      (ch.levels || ch.levelIds || []).forEach(function (item) {
+        var lv = item && item.id ? item : (window.ShadowLevels.get ? window.ShadowLevels.get(item) : null);
+        var i = LEVELS.indexOf(lv);
+        if (i < 0) return;
+        var rec = app.levels[lv.id];
+        var cls = 'sw-lv' + (rec && rec.done ? ' done' : '') + (i === app.play.levelIndex ? ' cur' : '');
+        cols += '<button type="button" class="' + cls + '" data-level="' + i + '"><span>' + (i + 1) + '</span><b>' + lv.name + (rec && rec.done ? '<i>✓</i>' : '') + '</b></button>';
+      });
+      cols += '</div></div>';
+    });
+    if (!cols) {
+      cols = '<div class="sw-tier"><div class="sw-levels">';
+      LEVELS.forEach(function (lv, i) {
+        var rec = app.levels[lv.id];
+        cols += '<button type="button" class="sw-lv' + (rec && rec.done ? ' done' : '') + (i === app.play.levelIndex ? ' cur' : '') + '" data-level="' + i + '"><span>' + (i + 1) + '</span><b>' + lv.name + (rec && rec.done ? '<i>✓</i>' : '') + '</b></button>';
+      });
+      cols += '</div></div>';
+    }
+    var doneCount = LEVELS.filter(function (lv) { return app.levels[lv.id] && app.levels[lv.id].done; }).length;
+    var html = '<div class="sw-head"><h3>选择关卡</h3><button type="button" class="sw-x" data-act="x" aria-label="关闭">×</button></div>' +
+      '<p class="sw-sub">共 ' + LEVELS.length + ' 道小题，随时可以跳着玩。打勾的是已经完成的关卡。</p><div class="sw-tiers">' + cols + '</div>' +
+      '<div class="sw-foot"><span>已完成 ' + doneCount + ' / ' + LEVELS.length + '</span>' +
+      (app.storageOk ? '' : '<em>当前浏览器不能记住进度，但游戏照常可以玩。</em>') + '</div>';
+    var m = openModal(html, { wide: true });
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      if (b.hasAttribute('data-level')) { closeModal(); loadLevel(Number(b.getAttribute('data-level'))); }
+      else if (b.getAttribute('data-act') === 'x') closeModal();
+    });
+  }
+  function markLevelDone(idx) { /* the selector marks records through app.levels */ }
+  function helpDialog() {
+    const m=openModal(
+      '<div class="sw-head"><h3>玩法与快捷键</h3><button type="button" class="sw-x" aria-label="关闭">×</button></div>'+
+      '<div class="sw-help"><h4>让三个方向的影子都吻合</h4><p>选积木后点格子，或从托盘拖到棋盘。蓝色表示重合，虚线表示还缺，红色斜纹表示多余。点积木顶面可以叠高。</p>'+
+      '<h4>后面的格子被挡住了？</h4><p>点蓝色「＋」放在积木后面，或切换到「俯视搭建」。数字表示层数，箭头指向斜坡高端。转动积木台时，三张题卡跟着换方向，点「回正」可复原。</p>'+
+      '<h4>移除与出题</h4><p>点「移除」再点积木，或按住 D 连续点选。上面有积木时要先移走上层。在自由搭建中点「变成一道题」，可以请家人照影子复原。</p>'+
+      '<h4>键盘操作</h4>'+GameKeys.helpHTML+'</div>',{wide:true});
+    m.querySelector('.sw-x').onclick=closeModal;
+  }
+  /* ---------- levels / history / mode ---------- */
+  function loadLevel(idx) {
+    stopTurn();clearFocus();overhead=false;
+    idx = Math.max(0, Math.min(LEVELS.length - 1, idx | 0));
+    var lv = LEVELS[idx];
+    app.play.levelIndex = idx;app.erasing=false;app.rot=0;app.selType='cube';
+    app.play.state = E.createState(lv.initial || []);
+    var initLabel = 'init';
+    app.play.hist = [{ state: E.cloneState(app.play.state), label: initLabel }];
+    app.play.pos = 0;
+    app.selId = null; app.hint = null; app.view = 0;
+    setMsg(idx === 0 ? '在橙色虚线框里补一块方块。' : '“' + lv.name + '”：看看三面影子，缺哪一格就补哪一格。');
+    flushStore(); render();
+  }
+  function undo() {
+    var h = cur(); if (!restore(h, h.pos - 1)) return;
+    app.hint = null; app.selId = null;app.erasing=false;
+    setMsg('后退一步，再想想也可以。'); sfx('undo');
+    afterChange();
+  }
+  function redo() {
+    var h = cur(); if (!restore(h, h.pos + 1)) return;
+    app.hint = null; app.selId = null;
+    setMsg('又回到刚才那一步啦。'); sfx('redo');
+    afterChange();
+  }
+  function resetLevel(){
+    stopTurn();clearFocus();overhead=false;
+    const h=cur();h.state=E.createState(app.mode==='play'?level().initial:[]);
+    h.solved=null;app.erasing=false;app.hint=null;app.selId=null;app.view=0;app.rot=0;app.selType='cube';
+    h.hist=[{state:E.cloneState(h.state),label:'init'}];h.pos=0;
+    setMsg('重新开始，试试另一种搭法吧。');sfx('reset');afterChange();
+  }
+  function changeMode(mode) {
+    stopTurn();clearFocus();overhead=false;
+    if (app.mode === mode) {render();return;}
+    app.mode = mode;app.view=0;app.rot=0;app.erasing=false;app.selType="cube";flushStore(); app.selId = null; app.hint = null;
+    setMsg(mode === 'free' ? '自由搭建：想怎么摆都行，右边会实时显示影子。' : '回到闯关，继续让三面影子都吻合吧。');
+    render();
+  }
+
+  /* ---------- free build: challenge, return to original ---------- */
+  function makeChallenge() {
+    var f = app.free;
+    if (!f.state.pieces.length) { setMsg('先摆几块积木，再把作品变成题目吧。'); sfx('bad'); return; }
+    f.challenge = { target: E.projections(f.state), original: E.cloneState(f.state) };
+    f.state = E.createState([]);
+    f.hist = [{ state: E.cloneState(f.state), label: 'init' }]; f.pos = 0;
+    app.selId = null; app.hint = null; app.mode = 'free';
+    f.solved = null;
+    setMsg('题目做好啦！已清空桌面，请家人照着影子复原你的作品。'); sfx('challenge');
+    render(); flushStore();
+  }
+  function returnToOriginal() {
+    var f = app.free; if (!f.challenge) return;
+    var orig = f.challenge.original;
+    f.state = E.cloneState(orig);
+    f.challenge = null; f.solved = null;
+    f.hist = [{ state: E.cloneState(f.state), label: 'init' }]; f.pos = 0;
+    app.selId = null; app.hint = null;
+    setMsg('回到你的原作啦，可以继续修改或再出一道题。'); sfx('undo');
+    render(); flushStore();
+  }
+  function onFreeChallengeSolved() {
+    var f = app.free; if (!f.challenge || f.solved === 'done') return;
+    f.solved = 'done'; sfx('win');
+    var html = '<div class="sw-medal" aria-hidden="true"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="#e3f4ff"/><circle cx="48" cy="48" r="32" fill="#6ec6ff"/><path d="M30 44l12 12 24-26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<h3>复原成功！</h3><p>你把家人的作品影子完整重现出来了。</p>' +
+      '<div class="sw-actions"><button type="button" class="sw-btn" data-act="stay">继续观察</button><button type="button" class="sw-btn primary" data-act="back">回到原作</button></div>';
+    var m = openModal(html);
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!b) return;
+      closeModal();
+      if (b.getAttribute('data-act') === 'back') returnToOriginal();
+    });
+  }
+  function challengeBtn(){
+    stopTurn();clearFocus();overhead=false;
+    app.erasing=false;app.rot=0;app.view=0;app.selType='cube';
+    if(app.free.challenge)returnToOriginal();else makeChallenge();
+  }
+  /* ---------- hints ---------- */
+  function solutionOf(h) {
+    if (app.mode === 'free' && h.challenge) return h.challenge.original || null;
+    return app.mode === 'play' ? level().solutionState : null;
+  }
+  function hint() {
+    const h=cur(), sol=solutionOf(h);clearFocus();
+    if(!sol){setMsg('搭好后，点「变成一道题」请家人来试试。');return;}
+    if(E.isSolved(h.state,E.projections(sol))){setMsg('三面影子都吻合啦！');return;}
+    const same=(a,b)=>a.type===b.type && a.z===b.z && a.x===b.x && a.y===b.y &&
+      (a.type==='cube'||(a.type==='bar'?a.rot%2===b.rot%2:a.rot===b.rot));
+    const extra=h.state.pieces.slice().reverse().find(p=>!sol.pieces.some(q=>same(p,q))&&E.canRemove(h.state,p.id).ok);
+    if(extra){
+      app.hint={piece:extra,kind:'remove'};app.selId=extra.id;app.erasing=true;
+      setMsg('点一下虚线框里的积木，把它拿走。');render();return;
+    }
+    const next=sol.pieces.find(p=>!h.state.pieces.some(q=>same(p,q)));
+    if(!next)return;
+    app.erasing=false;app.selId=null;app.selType=next.type;app.rot=next.rot||0;
+    app.hint={piece:next,kind:'add'};clearFocus();
+    setMsg('已选好'+pieceName(next.type)+'，点橙色虚线格放下它。');
+    render();
+  }
+  
+  function pieceName(t) {
+    return { cube: '方块', bar: '长条', corner: '拐角', slope: '斜坡' }[t] || t;
+  }
+  // Pointer and drag events use the same world-space cell, including the
+  // through-occlusion buttons. Never infer a cell from a hidden face.
+  let drag=null, lastMouse=null, skipClick=false;
+  function cellAt(x,y) {
+    const f=document.elementFromPoint(x,y)?.closest('[data-x][data-y]');
+    if(!f || !board.contains(f))return null;
+    return {x:+f.dataset.x,y:+f.dataset.y,i:+f.dataset.i,behind:!!f.dataset.behind};
+  }
+  function previewAt(x,y) {
+    if(turnFrame||app.modal)return;
+    const next=cellAt(x,y);
+    if(next?.x===hover?.x && next?.y===hover?.y && next?.i===hover?.i && next?.behind===hover?.behind)return;
+    hover=next;renderBoard();
+  }
+  function selectType(type) {
+    if(type!==app.selType)app.rot=0;
+    app.selType=type;app.erasing=false;app.selId=null;app.hint=null;
+    setMsg('已选'+pieceName(type)+'，点空格放下，点积木顶面叠高。');
+    render();
+  }
+  function beginDrag(type,e) {
+    if(!e.isPrimary||app.modal||heldDelete||turnFrame)return;
+    skipClick=false;
+    selectType(type);
+    drag={id:e.pointerId,type,rot:app.rot||0,x:e.clientX,y:e.clientY,active:false};
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  window.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    if(Math.hypot(drag.x-e.clientX,drag.y-e.clientY)>6)drag.active=true;
+    if(drag.active)previewAt(e.clientX,e.clientY);
+  });
+  window.addEventListener('pointerup',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const d=drag;drag=null;
+    if(!d.active)return;
+    skipClick=true;
+    const f=cellAt(e.clientX,e.clientY);clearFocus();
+    if(!f||!placeAt(d.type,d.rot,f.x,f.y))render();
+  });
+  function cancelPointer(){
+    drag=null;lastMouse=null;skipClick=false;clearFocus();renderBoard();
+  }
+  window.addEventListener('pointercancel',cancelPointer);
+  window.addEventListener('blur',cancelPointer);
+  board.addEventListener('pointerdown',e=>{
+    if(app.modal||turnFrame||drag||!e.isPrimary||e.button!==0)return;
+    const target=cellAt(e.clientX,e.clientY);
+    if(!target)return;
+    press={id:e.pointerId,target,remove:erasing()};
+    board.setPointerCapture(e.pointerId);
+    if(e.pointerType!=='mouse')previewAt(e.clientX,e.clientY);
+  });
+  board.addEventListener('pointerup',e=>{
+    if(!press||press.id!==e.pointerId||e.button!==0)return;
+    const {target,remove}=press;
+    press=null;
+    if(app.modal||turnFrame||drag||remove!==erasing())return;
+    const f=cellAt(e.clientX,e.clientY);
+    if(!f||f.x!==target.x||f.y!==target.y||f.i!==target.i){
+      clearFocus();renderBoard();return;
+    }
+    clearFocus();
+    if(remove){
+      const piece=cur().state.pieces[f.i];
+      if(!piece){setMsg('这里是空格，点积木才能移除。');renderBoard();return;}
+      app.selId=piece.id;app.erasing=false;removeSel();render();
+    }else placeAt(app.selType,app.rot||0,f.x,f.y);
+  });
+  board.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'||drag||app.modal||turnFrame)return;
+    lastMouse=[e.clientX,e.clientY];previewAt(...lastMouse);
+  });
+  board.addEventListener('pointerleave',()=>{
+    lastMouse=null;
+    if(!drag&&!press&&hover){clearFocus();renderBoard();}
+  });
+  GameKeys.install({
+    isBlocked:()=>!!(app.modal||drag||press),
+    onDeleteHold(active) {
+      heldDelete=active;
+      if(active){app.erasing=false;app.hint=null;}
+      clearFocus();render();
+      if(lastMouse&&!app.modal)previewAt(...lastMouse);
+      if(!app.modal)setMsg(active?'移除中，点积木拿走，松开 D 恢复搭建。':'已恢复搭建。');
+    },
+    onAction(action) {
+      if(action==='cancel'){
+        if(app.modal){closeModal();return;}
+        stopTurn();app.erasing=false;app.hint=null;cancelPointer();render();setMsg('已取消当前操作。');return;
+      }
+      if(heldDelete)return;
+      if(E.TYPES.includes(action)){selectType(action);sfx('select');return;}
+      const btn=$(action+'Btn');
+      if(btn&&!btn.hidden&&!btn.disabled)btn.click();
+    }
+  });
+
+  /* ---------- button wiring ---------- */
+  function on(id, fn) {
+    var el = $(id);
+    if (el) el.addEventListener('click', function (e) { fn(e); });
+  }
+  on('playBtn', function () { changeMode('play'); });
+  on('freeBtn', function () { changeMode('free'); });
+  on('helpBtn', helpDialog);
+  on('soundBtn', function () {
+    app.sound = !app.sound;
+    syncModeUI(); flushStore();
+    if (app.sound) { app.lastSound = 0; sfx('select'); }
+    setMsg(app.sound ? '音效打开啦。' : '音效关掉了，安静地想一想。');
+  });
+  on('levelBtn', levelMenu);
+  on('hintBtn', hint);
+  on('leftBtn',()=>turn(-1));
+  on('rightBtn',()=>turn(1));
+  on('homeBtn',home);
+  on('topBtn',toggleTop);
+  on('rotateBtn', rotateSel);
+  on('removeBtn', ()=>{app.erasing=!app.erasing;app.hint=null;render();setMsg(app.erasing?'点要拿走的积木，再点移除可取消。':'已取消移除。')});
+  on('undoBtn', undo);
+  on('redoBtn', redo);
+  on('resetBtn', resetLevel);
+  on('challengeBtn', challengeBtn);
+  pieceBtns.forEach(b=>{
+    b.addEventListener('pointerdown',e=>{if(e.button===0)beginDrag(b.dataset.piece,e)});
+    b.addEventListener('click',e=>{
+      if(!e.detail)selectType(b.dataset.piece);
+      if(!skipClick&&!app.modal&&!heldDelete)sfx('select');
+      skipClick=false;
+    });
+    b.addEventListener('dragstart',e=>e.preventDefault());
+  });
+  
+  /* ---------- boot ---------- */
+  function boot() {
+    var rec = store();
+    if (rec) {
+      if (rec.levels) app.levels = rec.levels;
+      if (typeof rec.sound === 'boolean') app.sound = rec.sound;
+      if (rec.free && rec.free.hist && rec.free.hist.length) app.free = repairHistory(rec.free);
+      else if (rec.free && rec.free.challenge) app.free = repairHistory(rec.free);
+      if(rec.play && LEVELS[rec.play.levelIndex])app.play=repairHistory(rec.play);else if (rec.level) {
+        var idx = typeof rec.levelIndex === 'number' ? rec.levelIndex : null;
+        if (idx == null || !rec.level[String(idx)]) {
+          for (var k in rec.level) if (rec.level[k] && rec.level[k].hist && rec.level[k].hist.length) { idx = Number(k); break; }
+        }
+        if (idx != null && !isNaN(idx) && rec.level[String(idx)]) {
+          app.play = repairHistory(rec.level[String(idx)]);
+          app.play.levelIndex = idx;
+        }
+      }
+    }
+    if (!app.play || !app.play.hist || !app.play.hist.length) {
+      var idx0 = rec && typeof rec.levelIndex === 'number' && LEVELS[rec.levelIndex] ? rec.levelIndex : 0;
+      var lv = LEVELS[idx0] || LEVELS[0];
+      app.play = { levelIndex: idx0, state: E.createState(lv.initial || []),
+        hist: [{ state: E.createState(lv.initial || []), label: 'init' }], pos: 0 };
+    }
+    Object.keys(app.levels || {}).forEach(function (id) {
+      var i = -1; LEVELS.forEach(function (l, j) { if (l.id === id) i = j; });
+      if (i >= 0 && app.levels[id] && app.levels[id].done) markLevelDone(i);
+    });
+    if (!app.free || !app.free.hist || !app.free.hist.length) {
+      app.free = { state: E.createState([]), hist: [{ state: E.createState([]), label: 'init' }], pos: 0, challenge: null, solved: null };
+    }
+    app.mode = rec?.mode==='free'?'free':'play'; app.selId = null; app.hint = null;app.rot=0;
+    var lv0 = level();
+    $('levelNum').textContent = String(app.play.levelIndex + 1);
+    $('levelTitle').textContent = lv0.name;
+    setMsg(app.mode==='free'?'继续搭建你的作品吧。':app.play.levelIndex === 0 ? '在橙色虚线框里补一块方块。' : '“' + lv0.name + '”：看看三面影子，缺哪一格就补哪一格。');
+    render();
+  }
+  function repairHistory(src) {
+    var out = { state: null, hist: [], pos: 0, levelIndex: 0, challenge: null, solved: null };
+    out.levelIndex = src.levelIndex | 0;
+    out.challenge = src.challenge ? clone(src.challenge) : null;
+    out.solved = src.solved || null;
+    var hist = Array.isArray(src.hist) ? src.hist : [];
+    for (var i = 0; i < hist.length; i++) {
+      if (hist[i] && hist[i].state) {
+        var st = E.createState(hist[i].state.pieces || []);
+        if (E.validateState(st).ok) out.hist.push({ state: st, label: hist[i].label || '' });
+        if (out.hist.length >= 1 && out.pos === 0) out.pos = 0;
+      }
+    }
+    if (!out.hist.length) {
+      var lv = LEVELS[out.levelIndex] || LEVELS[0];
+      var base = out.challenge ? [] : (lv.initial || []);
+      out.hist = [{ state: E.createState(base), label: 'init' }];
+    }
+    out.pos = Math.max(0, Math.min(out.hist.length - 1, src.pos | 0));
+    out.state = E.cloneState(out.hist[out.pos].state);
+    return out;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+</body>
+</html>
